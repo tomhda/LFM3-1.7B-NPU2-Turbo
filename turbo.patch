@@ -1,0 +1,182 @@
+--- a/flm-dev-kit/FLM_DLL/detail/gemm/gemm_detail.hpp
++++ b/flm-dev-kit/FLM_DLL/detail/gemm/gemm_detail.hpp
+@@ -30,7 +30,7 @@
+     std::map<int, int> valid_A_MT_shimtile_index;
+ 
+ public:
+-    static constexpr uint32_t m = 64;
++    static constexpr uint32_t m = 32;
+     static constexpr uint32_t k = 512;
+     static constexpr uint32_t n = 128; // for now
+     static constexpr uint32_t r = 8;
+--- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill.hpp
++++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill.hpp
+@@ -33,7 +33,7 @@
+ 
+ struct lfm3_prefill_ctx {
+     /// the attention kernel refuses batches shorter than this and the gemms want whole tiles
+-    static constexpr int L_MIN = 256;
++    static constexpr int L_MIN = 128;
+     /// tokens per pass; scratch buffers are sized for one pass
+     static constexpr int PASS_TOKENS = 2048;
+ 
+@@ -52,7 +52,13 @@
+     npu_app dq_qkv, dq_conv_in, dq_o, dq_up, dq_gate, dq_down;
+     flm_rt::runlist dq_all;
+     flm_rt::run pending_run, up_run, gate_run, down_run;
+-    buffer<bf16> w_slot0, w_o, w_up, w_gate, w_down;
++    struct weight_set {
++        buffer<bf16> w_slot0, w_o, w_up, w_gate, w_down;
++        bool ready = false;
++    };
++    // Only static projection weights. Never share attention or sequence state.
++    std::vector<std::unique_ptr<weight_set>> weights;
++    bool keep_weights = false;
+ 
+     // gemm apps
+     npu_app q_proj, k_proj, v_proj, o_proj, conv_in_proj, up_proj, gate_proj, down_proj;
+@@ -91,11 +97,18 @@
+         if (use_runlist) dq_all = dq_mgr->create_runlist();
+ 
+         const uint32_t D = d->D, DQ = d->DQ, I = d->intermediate_size, SLOT0 = 3 * d->D;
+-        w_slot0 = dq_qkv.create_bo_buffer<bf16>((size_t)D * SLOT0);
+-        w_o = dq_o.create_bo_buffer<bf16>((size_t)D * DQ);
+-        w_up = dq_up.create_bo_buffer<bf16>((size_t)D * I);
+-        w_gate = dq_gate.create_bo_buffer<bf16>((size_t)D * I);
+-        w_down = dq_down.create_bo_buffer<bf16>((size_t)I * D);
++        const char* keep = std::getenv("LFM3_KEEP_WEIGHTS");
++        keep_weights = keep && std::string(keep) == "1";
++        weights.resize(keep_weights ? d->num_hidden_layers : 1);
++        for (auto& entry : weights) {
++            entry = std::make_unique<weight_set>();
++            auto& ws = *entry;
++            ws.w_slot0 = dq_qkv.create_bo_buffer<bf16>((size_t)D * SLOT0);
++            ws.w_o = dq_o.create_bo_buffer<bf16>((size_t)D * DQ);
++            ws.w_up = dq_up.create_bo_buffer<bf16>((size_t)D * I);
++            ws.w_gate = dq_gate.create_bo_buffer<bf16>((size_t)D * I);
++            ws.w_down = dq_down.create_bo_buffer<bf16>((size_t)I * D);
++        }
+         // up and gate share one band and are told apart by the mode argument
+         dq->generate_dequant_q4_1_seq(dq_qkv.seq(), D, DQ + d->DK + d->DV, (uint32_t)d->q_off(), 0);
+         dq->generate_dequant_q4_1_seq(dq_conv_in.seq(), D, SLOT0, (uint32_t)d->slot0_off(), 0);
+@@ -129,9 +142,16 @@
+         // padding rows must be zero and stay zero: nothing ever writes them
+         // the dequant buffers are written by the device: flush them once so no dirty host cache line is ever written back over
+         // what the kernels produce (a stale line corrupted the o-projection weights from the second layer on)
+-        for (buffer<bf16>* b : {&x, &o, &mixer_out, &q, &k, &v, &bcx, &up, &gate, &hid, &w_slot0, &w_o, &w_up, &w_gate, &w_down}) {
++        for (buffer<bf16>* b : {&x, &o, &mixer_out, &q, &k, &v, &bcx, &up, &gate, &hid}) {
+             b->memset((bf16)0.0f);
+             b->sync_to_device();
++        }
++        for (auto& entry : weights) {
++            auto& ws = *entry;
++            for (auto* b : {&ws.w_slot0, &ws.w_o, &ws.w_up, &ws.w_gate, &ws.w_down}) {
++                b->memset((bf16)0.0f);
++                b->sync_to_device();
++            }
+         }
+         residual.assign((size_t)cap_rows * D, 0);
+     }
+@@ -187,13 +207,13 @@
+     }
+ 
+     // ---- dequantization of one layer's weights, overlapped with the caller's host work ----
+-    void dequant_start(buffer<u8>& proj, bool is_attn) {
++    void dequant_start(buffer<u8>& proj, bool is_attn, weight_set& ws) {
+         npu_app& slot0_app = is_attn ? dq_qkv : dq_conv_in;
+-        auto slot0_run = slot0_app.create_run(w_slot0, proj);
+-        auto o_run = dq_o.create_run(w_o, proj);
+-        up_run = dq_up.create_run(w_up, proj);
+-        gate_run = dq_gate.create_run(w_gate, proj);
+-        down_run = dq_down.create_run(w_down, proj);
++        auto slot0_run = slot0_app.create_run(ws.w_slot0, proj);
++        auto o_run = dq_o.create_run(ws.w_o, proj);
++        up_run = dq_up.create_run(ws.w_up, proj);
++        gate_run = dq_gate.create_run(ws.w_gate, proj);
++        down_run = dq_down.create_run(ws.w_down, proj);
+         if (use_runlist) {
+             dq_all.reset();
+             dq_all.add(slot0_run);
+--- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
++++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
+@@ -97,19 +97,23 @@
+ 
+         // 1. dequantize this layer's weights while the host computes the operator norm
+         T.tick("other");
+-        P.dequant_start(w.proj, attn);
++        auto& ws = *P.weights[P.keep_weights ? li : 0];
++        if (!ws.ready) P.dequant_start(w.proj, attn, ws);
+         uint16_t* xr = rows(P.x, D);
+         rms_norm_rows(xr, res, u16p(w.operator_norm.data()), n, D, desc.eps);
+         P.x.sync_to_device();
+         T.tick("norm1(host)");
+-        P.dequant_wait();
++        if (!ws.ready) {
++            P.dequant_wait();
++            ws.ready = P.keep_weights;
++        }
+         T.tick("dequant_wait");
+ 
+         // 2. the mixer
+         if (attn) {
+-            P.q_proj(P.q, P.x, P.w_slot0);
+-            P.k_proj(P.k, P.x, P.w_slot0);
+-            P.v_proj(P.v, P.x, P.w_slot0);
++            P.q_proj(P.q, P.x, ws.w_slot0);
++            P.k_proj(P.k, P.x, ws.w_slot0);
++            P.v_proj(P.v, P.x, ws.w_slot0);
+             P.q.sync_from_device();
+             P.k.sync_from_device();
+             P.v.sync_from_device();
+@@ -157,16 +161,16 @@
+             }
+             P.mixer_out.sync_to_device();
+             T.tick("attention");
+-            P.o_proj(P.o, P.mixer_out, P.w_o);
++            P.o_proj(P.o, P.mixer_out, ws.w_o);
+         } else {
+-            P.conv_in_proj(P.bcx, P.x, P.w_slot0);
++            P.conv_in_proj(P.bcx, P.x, ws.w_slot0);
+             P.bcx.sync_from_device();
+             T.tick("conv_in_gemm");
+             check("conv_in", li, w.conv_in, xr, D, rows(P.bcx, 3 * D), 3 * D);
+             conv_core(li, w, rows(P.bcx, 3 * D), rows(P.mixer_out, DQ), n);
+             P.mixer_out.sync_to_device();
+             T.tick("conv(host)");
+-            P.o_proj(P.o, P.mixer_out, P.w_o);
++            P.o_proj(P.o, P.mixer_out, ws.w_o);
+         }
+         P.o.sync_from_device();
+         T.tick("o_gemm");
+@@ -185,13 +189,13 @@
+         // 3. FFN
+         rms_norm_rows(xr, res, u16p(w.ffn_norm.data()), n, D, desc.eps);
+         P.x.sync_to_device();
+-        P.w_up.sync_to_device();
+-        P.up_proj(P.up, P.x, P.w_up);
++        ws.w_up.sync_to_device();
++        P.up_proj(P.up, P.x, ws.w_up);
+         P.up.sync_from_device();
+         T.tick("up_gemm");
+         check("up", li, w.w3, xr, D, rows(P.up, I), I);
+-        P.w_gate.sync_to_device();
+-        P.gate_proj(P.gate, P.x, P.w_gate);          // SiLU is applied in the kernel
++        ws.w_gate.sync_to_device();
++        P.gate_proj(P.gate, P.x, ws.w_gate);          // SiLU is applied in the kernel
+         P.gate.sync_from_device();
+         P.hid.sync_from_device();
+         T.tick("gate_gemm");
+@@ -211,11 +215,11 @@
+         }
+         P.hid.sync_to_device();
+         T.tick("gate*up(host)");
+-        P.w_down.sync_to_device();
++        ws.w_down.sync_to_device();
+         // these round trips look redundant, but dropping them corrupts what the gemm reads (carried over from the LFM2 engine)
+         P.o.sync_from_device();
+         P.o.sync_to_device();
+-        P.down_proj(P.o, P.hid, P.w_down);
++        P.down_proj(P.o, P.hid, ws.w_down);
+         P.o.sync_from_device();
+         T.tick("down_gemm");
+         check("down", li, w.w2, rows(P.hid, I), I, rows(P.o, D), D);

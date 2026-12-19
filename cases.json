@@ -1,0 +1,282 @@
+[
+  {
+    "id": "short-1",
+    "prompt": "日本の首都を漢字2文字で答えてください。",
+    "expected": "東京"
+  },
+  {
+    "id": "short-2",
+    "prompt": "Convert 3 hours into minutes. Digits only.",
+    "expected": "180"
+  },
+  {
+    "id": "short-3",
+    "prompt": "「北海道」の読みをひらがなだけで書いて。",
+    "expected": "ほっかいどう"
+  },
+  {
+    "id": "short-4",
+    "prompt": "What is the chemical symbol for gold? Symbol only.",
+    "expected": "Au"
+  },
+  {
+    "id": "short-5",
+    "prompt": "Is 19 prime? Answer yes or no in lowercase.",
+    "expected": "yes"
+  },
+  {
+    "id": "short-6",
+    "prompt": "次のうち最も大きな数を数字のみで答えて。13、98、37、72",
+    "expected": "98"
+  },
+  {
+    "id": "short-7",
+    "prompt": "Return the last character of ABCDEF.",
+    "expected": "F"
+  },
+  {
+    "id": "short-8",
+    "prompt": "来週の会議は中止になりました。開催されますか。はい・いいえのどちらかだけで答えて。",
+    "expected": "いいえ"
+  },
+  {
+    "id": "python-9",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(sum([2, 4, 6]))",
+    "expected": "12"
+  },
+  {
+    "id": "python-10",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(len(set([1,2,1,3])))",
+    "expected": "3"
+  },
+  {
+    "id": "python-11",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(17 // 5)",
+    "expected": "3"
+  },
+  {
+    "id": "python-12",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(7 % 3)",
+    "expected": "1"
+  },
+  {
+    "id": "python-13",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(2 ** 5)",
+    "expected": "32"
+  },
+  {
+    "id": "python-14",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(max(8, 14, 3))",
+    "expected": "14"
+  },
+  {
+    "id": "python-15",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(sum(i for i in range(6) if i % 2))",
+    "expected": "9"
+  },
+  {
+    "id": "python-16",
+    "prompt": "What is the output of this Python 3 program? Give only the number printed to standard output. Do not write a code block, explanation or intermediate result. There are no other variables.\nprint(len(\"NPU\" * 4))",
+    "expected": "12"
+  },
+  {
+    "id": "shipping-17",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号170 追跡番号6480 保留\n注文番号341 追跡番号8031 発送済み\n注文番号215 追跡番号5320 取消",
+    "expected": "8031"
+  },
+  {
+    "id": "invoice-18",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-100 was canceled last week. Its replacement, INV-290, is now due. The amount is 50 USD and your order number is 710. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-290"
+  },
+  {
+    "id": "schedule-19",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で11時30分に変更しました。終了はその1時間後です。",
+    "expected": "11:30"
+  },
+  {
+    "id": "category-20",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 100. My package is missing.",
+    "expected": "DELIVERY"
+  },
+  {
+    "id": "shipping-21",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号171 追跡番号6481 保留\n注文番号342 追跡番号8104 発送済み\n注文番号216 追跡番号5321 取消",
+    "expected": "8104"
+  },
+  {
+    "id": "invoice-22",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-101 was canceled last week. Its replacement, INV-297, is now due. The amount is 51 USD and your order number is 711. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-297"
+  },
+  {
+    "id": "schedule-23",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で12時30分に変更しました。終了はその1時間後です。",
+    "expected": "12:30"
+  },
+  {
+    "id": "category-24",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 101. I forgot my password.",
+    "expected": "LOGIN"
+  },
+  {
+    "id": "shipping-25",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号172 追跡番号6482 保留\n注文番号343 追跡番号8177 発送済み\n注文番号217 追跡番号5322 取消",
+    "expected": "8177"
+  },
+  {
+    "id": "invoice-26",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-102 was canceled last week. Its replacement, INV-304, is now due. The amount is 52 USD and your order number is 712. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-304"
+  },
+  {
+    "id": "schedule-27",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で13時30分に変更しました。終了はその1時間後です。",
+    "expected": "13:30"
+  },
+  {
+    "id": "category-28",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 102. You charged me twice.",
+    "expected": "BILLING"
+  },
+  {
+    "id": "shipping-29",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号173 追跡番号6483 保留\n注文番号344 追跡番号8250 発送済み\n注文番号218 追跡番号5323 取消",
+    "expected": "8250"
+  },
+  {
+    "id": "invoice-30",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-103 was canceled last week. Its replacement, INV-311, is now due. The amount is 53 USD and your order number is 713. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-311"
+  },
+  {
+    "id": "schedule-31",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で14時30分に変更しました。終了はその1時間後です。",
+    "expected": "14:30"
+  },
+  {
+    "id": "category-32",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 103. Where is my parcel?",
+    "expected": "DELIVERY"
+  },
+  {
+    "id": "shipping-33",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号174 追跡番号6484 保留\n注文番号345 追跡番号8323 発送済み\n注文番号219 追跡番号5324 取消",
+    "expected": "8323"
+  },
+  {
+    "id": "invoice-34",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-104 was canceled last week. Its replacement, INV-318, is now due. The amount is 54 USD and your order number is 714. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-318"
+  },
+  {
+    "id": "schedule-35",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で15時30分に変更しました。終了はその1時間後です。",
+    "expected": "15:30"
+  },
+  {
+    "id": "category-36",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 104. I need to reset my password.",
+    "expected": "LOGIN"
+  },
+  {
+    "id": "shipping-37",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号175 追跡番号6485 保留\n注文番号346 追跡番号8396 発送済み\n注文番号220 追跡番号5325 取消",
+    "expected": "8396"
+  },
+  {
+    "id": "invoice-38",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-105 was canceled last week. Its replacement, INV-325, is now due. The amount is 55 USD and your order number is 715. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-325"
+  },
+  {
+    "id": "schedule-39",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で16時30分に変更しました。終了はその1時間後です。",
+    "expected": "16:30"
+  },
+  {
+    "id": "category-40",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 105. The amount on my invoice is incorrect.",
+    "expected": "BILLING"
+  },
+  {
+    "id": "shipping-41",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号176 追跡番号6486 保留\n注文番号347 追跡番号8469 発送済み\n注文番号221 追跡番号5326 取消",
+    "expected": "8469"
+  },
+  {
+    "id": "invoice-42",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-106 was canceled last week. Its replacement, INV-332, is now due. The amount is 56 USD and your order number is 716. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-332"
+  },
+  {
+    "id": "schedule-43",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で17時30分に変更しました。終了はその1時間後です。",
+    "expected": "17:30"
+  },
+  {
+    "id": "category-44",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 106. My shipment is delayed.",
+    "expected": "DELIVERY"
+  },
+  {
+    "id": "shipping-45",
+    "prompt": "次の出荷記録を読み、発送済みの商品に対応する追跡番号だけを半角数字で答えてください。注文番号や金額は不要です。\n注文番号177 追跡番号6487 保留\n注文番号348 追跡番号8542 発送済み\n注文番号222 追跡番号5327 取消",
+    "expected": "8542"
+  },
+  {
+    "id": "invoice-46",
+    "prompt": "Extract the current reference ID only. Do not include the old ID, currency or amount.\nDear customer, your invoice INV-107 was canceled last week. Its replacement, INV-339, is now due. The amount is 57 USD and your order number is 717. Please quote the new invoice reference when making the transfer.",
+    "expected": "INV-339"
+  },
+  {
+    "id": "schedule-47",
+    "prompt": "以下の議事録にある確定した開始時刻を HH:MM の形式だけで返してください。会場名や終了時刻は含めないでください。明日は9時から会議室の準備を始めます。開始は当初10時の予定でしたが、先方の希望で18時30分に変更しました。終了はその1時間後です。",
+    "expected": "18:30"
+  },
+  {
+    "id": "category-48",
+    "prompt": "Choose exactly one category for the support request below. Allowed categories are BILLING, LOGIN, DELIVERY and OTHER. Reply with the category label only.\nTicket 107. I cannot sign into my account.",
+    "expected": "LOGIN"
+  },
+  {
+    "id": "table-49",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1200\nK001 = 1231\nK002 = 1262\nK003 = 1293\nK004 = 1324\nK005 = 1355\nK006 = 1386\nK007 = 1417\nK008 = 1448\nK009 = 1479\nK010 = 1510\nK011 = 1541\nK012 = 1572\nK013 = 1603\nK014 = 1634\nK015 = 1665\nK016 = 1696\nK017 = 1727\nK018 = 1758\nK019 = 1789\nWhich value is assigned to K004?",
+    "expected": "1324"
+  },
+  {
+    "id": "table-50",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1201\nK001 = 1232\nK002 = 1263\nK003 = 1294\nK004 = 1325\nK005 = 1356\nK006 = 1387\nK007 = 1418\nK008 = 1449\nK009 = 1480\nK010 = 1511\nK011 = 1542\nK012 = 1573\nK013 = 1604\nK014 = 1635\nK015 = 1666\nK016 = 1697\nK017 = 1728\nK018 = 1759\nK019 = 1790\nK020 = 1821\nK021 = 1852\nK022 = 1883\nK023 = 1914\nK024 = 1945\nK025 = 1976\nK026 = 2007\nK027 = 2038\nK028 = 2069\nK029 = 2100\nK030 = 2131\nK031 = 2162\nK032 = 2193\nK033 = 2224\nK034 = 2255\nK035 = 2286\nK036 = 2317\nK037 = 2348\nK038 = 2379\nK039 = 2410\nWhich value is assigned to K025?",
+    "expected": "1976"
+  },
+  {
+    "id": "table-51",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1202\nK001 = 1233\nK002 = 1264\nK003 = 1295\nK004 = 1326\nK005 = 1357\nK006 = 1388\nK007 = 1419\nK008 = 1450\nK009 = 1481\nK010 = 1512\nK011 = 1543\nK012 = 1574\nK013 = 1605\nK014 = 1636\nK015 = 1667\nK016 = 1698\nK017 = 1729\nK018 = 1760\nK019 = 1791\nK020 = 1822\nK021 = 1853\nK022 = 1884\nK023 = 1915\nK024 = 1946\nK025 = 1977\nK026 = 2008\nK027 = 2039\nK028 = 2070\nK029 = 2101\nK030 = 2132\nK031 = 2163\nK032 = 2194\nK033 = 2225\nK034 = 2256\nK035 = 2287\nK036 = 2318\nK037 = 2349\nK038 = 2380\nK039 = 2411\nK040 = 2442\nK041 = 2473\nK042 = 2504\nK043 = 2535\nK044 = 2566\nK045 = 2597\nK046 = 2628\nK047 = 2659\nK048 = 2690\nK049 = 2721\nK050 = 2752\nK051 = 2783\nK052 = 2814\nK053 = 2845\nK054 = 2876\nK055 = 2907\nK056 = 2938\nK057 = 2969\nK058 = 3000\nK059 = 3031\nWhich value is assigned to K011?",
+    "expected": "1543"
+  },
+  {
+    "id": "table-52",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1203\nK001 = 1234\nK002 = 1265\nK003 = 1296\nK004 = 1327\nK005 = 1358\nK006 = 1389\nK007 = 1420\nK008 = 1451\nK009 = 1482\nK010 = 1513\nK011 = 1544\nK012 = 1575\nK013 = 1606\nK014 = 1637\nK015 = 1668\nK016 = 1699\nK017 = 1730\nK018 = 1761\nK019 = 1792\nK020 = 1823\nK021 = 1854\nK022 = 1885\nK023 = 1916\nK024 = 1947\nK025 = 1978\nK026 = 2009\nK027 = 2040\nK028 = 2071\nK029 = 2102\nK030 = 2133\nK031 = 2164\nK032 = 2195\nK033 = 2226\nK034 = 2257\nK035 = 2288\nK036 = 2319\nK037 = 2350\nK038 = 2381\nK039 = 2412\nK040 = 2443\nK041 = 2474\nK042 = 2505\nK043 = 2536\nK044 = 2567\nK045 = 2598\nK046 = 2629\nK047 = 2660\nK048 = 2691\nK049 = 2722\nK050 = 2753\nK051 = 2784\nK052 = 2815\nK053 = 2846\nK054 = 2877\nK055 = 2908\nK056 = 2939\nK057 = 2970\nK058 = 3001\nK059 = 3032\nK060 = 3063\nK061 = 3094\nK062 = 3125\nK063 = 3156\nK064 = 3187\nK065 = 3218\nK066 = 3249\nK067 = 3280\nK068 = 3311\nK069 = 3342\nK070 = 3373\nK071 = 3404\nK072 = 3435\nK073 = 3466\nK074 = 3497\nK075 = 3528\nK076 = 3559\nK077 = 3590\nK078 = 3621\nK079 = 3652\nWhich value is assigned to K070?",
+    "expected": "3373"
+  },
+  {
+    "id": "table-53",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1204\nK001 = 1235\nK002 = 1266\nK003 = 1297\nK004 = 1328\nK005 = 1359\nK006 = 1390\nK007 = 1421\nK008 = 1452\nK009 = 1483\nK010 = 1514\nK011 = 1545\nK012 = 1576\nK013 = 1607\nK014 = 1638\nK015 = 1669\nK016 = 1700\nK017 = 1731\nK018 = 1762\nK019 = 1793\nK020 = 1824\nK021 = 1855\nK022 = 1886\nK023 = 1917\nK024 = 1948\nK025 = 1979\nK026 = 2010\nK027 = 2041\nK028 = 2072\nK029 = 2103\nK030 = 2134\nK031 = 2165\nK032 = 2196\nK033 = 2227\nK034 = 2258\nK035 = 2289\nK036 = 2320\nK037 = 2351\nK038 = 2382\nK039 = 2413\nK040 = 2444\nK041 = 2475\nK042 = 2506\nK043 = 2537\nK044 = 2568\nK045 = 2599\nK046 = 2630\nK047 = 2661\nK048 = 2692\nK049 = 2723\nK050 = 2754\nK051 = 2785\nK052 = 2816\nK053 = 2847\nK054 = 2878\nK055 = 2909\nK056 = 2940\nK057 = 2971\nK058 = 3002\nK059 = 3033\nK060 = 3064\nK061 = 3095\nK062 = 3126\nK063 = 3157\nK064 = 3188\nK065 = 3219\nK066 = 3250\nK067 = 3281\nK068 = 3312\nK069 = 3343\nK070 = 3374\nK071 = 3405\nK072 = 3436\nK073 = 3467\nK074 = 3498\nK075 = 3529\nK076 = 3560\nK077 = 3591\nK078 = 3622\nK079 = 3653\nK080 = 3684\nK081 = 3715\nK082 = 3746\nK083 = 3777\nK084 = 3808\nK085 = 3839\nK086 = 3870\nK087 = 3901\nK088 = 3932\nK089 = 3963\nK090 = 3994\nK091 = 4025\nK092 = 4056\nK093 = 4087\nK094 = 4118\nK095 = 4149\nK096 = 4180\nK097 = 4211\nK098 = 4242\nK099 = 4273\nWhich value is assigned to K051?",
+    "expected": "2785"
+  },
+  {
+    "id": "table-54",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1205\nK001 = 1236\nK002 = 1267\nK003 = 1298\nK004 = 1329\nK005 = 1360\nK006 = 1391\nK007 = 1422\nK008 = 1453\nK009 = 1484\nK010 = 1515\nK011 = 1546\nK012 = 1577\nK013 = 1608\nK014 = 1639\nK015 = 1670\nK016 = 1701\nK017 = 1732\nK018 = 1763\nK019 = 1794\nK020 = 1825\nK021 = 1856\nK022 = 1887\nK023 = 1918\nK024 = 1949\nK025 = 1980\nK026 = 2011\nK027 = 2042\nK028 = 2073\nK029 = 2104\nK030 = 2135\nK031 = 2166\nK032 = 2197\nK033 = 2228\nK034 = 2259\nK035 = 2290\nK036 = 2321\nK037 = 2352\nK038 = 2383\nK039 = 2414\nK040 = 2445\nK041 = 2476\nK042 = 2507\nK043 = 2538\nK044 = 2569\nK045 = 2600\nK046 = 2631\nK047 = 2662\nK048 = 2693\nK049 = 2724\nK050 = 2755\nK051 = 2786\nK052 = 2817\nK053 = 2848\nK054 = 2879\nK055 = 2910\nK056 = 2941\nK057 = 2972\nK058 = 3003\nK059 = 3034\nK060 = 3065\nK061 = 3096\nK062 = 3127\nK063 = 3158\nK064 = 3189\nK065 = 3220\nK066 = 3251\nK067 = 3282\nK068 = 3313\nK069 = 3344\nK070 = 3375\nK071 = 3406\nK072 = 3437\nK073 = 3468\nK074 = 3499\nK075 = 3530\nK076 = 3561\nK077 = 3592\nK078 = 3623\nK079 = 3654\nK080 = 3685\nK081 = 3716\nK082 = 3747\nK083 = 3778\nK084 = 3809\nK085 = 3840\nK086 = 3871\nK087 = 3902\nK088 = 3933\nK089 = 3964\nK090 = 3995\nK091 = 4026\nK092 = 4057\nK093 = 4088\nK094 = 4119\nK095 = 4150\nK096 = 4181\nK097 = 4212\nK098 = 4243\nK099 = 4274\nK100 = 4305\nK101 = 4336\nK102 = 4367\nK103 = 4398\nK104 = 4429\nK105 = 4460\nK106 = 4491\nK107 = 4522\nK108 = 4553\nK109 = 4584\nK110 = 4615\nK111 = 4646\nK112 = 4677\nK113 = 4708\nK114 = 4739\nK115 = 4770\nK116 = 4801\nK117 = 4832\nK118 = 4863\nK119 = 4894\nK120 = 4925\nK121 = 4956\nK122 = 4987\nK123 = 5018\nK124 = 5049\nK125 = 5080\nK126 = 5111\nK127 = 5142\nK128 = 5173\nK129 = 5204\nWhich value is assigned to K027?",
+    "expected": "2042"
+  },
+  {
+    "id": "table-55",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1206\nK001 = 1237\nK002 = 1268\nK003 = 1299\nK004 = 1330\nK005 = 1361\nK006 = 1392\nK007 = 1423\nK008 = 1454\nK009 = 1485\nK010 = 1516\nK011 = 1547\nK012 = 1578\nK013 = 1609\nK014 = 1640\nK015 = 1671\nK016 = 1702\nK017 = 1733\nK018 = 1764\nK019 = 1795\nK020 = 1826\nK021 = 1857\nK022 = 1888\nK023 = 1919\nK024 = 1950\nK025 = 1981\nK026 = 2012\nK027 = 2043\nK028 = 2074\nK029 = 2105\nK030 = 2136\nK031 = 2167\nK032 = 2198\nK033 = 2229\nK034 = 2260\nK035 = 2291\nK036 = 2322\nK037 = 2353\nK038 = 2384\nK039 = 2415\nK040 = 2446\nK041 = 2477\nK042 = 2508\nK043 = 2539\nK044 = 2570\nK045 = 2601\nK046 = 2632\nK047 = 2663\nK048 = 2694\nK049 = 2725\nK050 = 2756\nK051 = 2787\nK052 = 2818\nK053 = 2849\nK054 = 2880\nK055 = 2911\nK056 = 2942\nK057 = 2973\nK058 = 3004\nK059 = 3035\nK060 = 3066\nK061 = 3097\nK062 = 3128\nK063 = 3159\nK064 = 3190\nK065 = 3221\nK066 = 3252\nK067 = 3283\nK068 = 3314\nK069 = 3345\nK070 = 3376\nK071 = 3407\nK072 = 3438\nK073 = 3469\nK074 = 3500\nK075 = 3531\nK076 = 3562\nK077 = 3593\nK078 = 3624\nK079 = 3655\nK080 = 3686\nK081 = 3717\nK082 = 3748\nK083 = 3779\nK084 = 3810\nK085 = 3841\nK086 = 3872\nK087 = 3903\nK088 = 3934\nK089 = 3965\nK090 = 3996\nK091 = 4027\nK092 = 4058\nK093 = 4089\nK094 = 4120\nK095 = 4151\nK096 = 4182\nK097 = 4213\nK098 = 4244\nK099 = 4275\nK100 = 4306\nK101 = 4337\nK102 = 4368\nK103 = 4399\nK104 = 4430\nK105 = 4461\nK106 = 4492\nK107 = 4523\nK108 = 4554\nK109 = 4585\nK110 = 4616\nK111 = 4647\nK112 = 4678\nK113 = 4709\nK114 = 4740\nK115 = 4771\nK116 = 4802\nK117 = 4833\nK118 = 4864\nK119 = 4895\nK120 = 4926\nK121 = 4957\nK122 = 4988\nK123 = 5019\nK124 = 5050\nK125 = 5081\nK126 = 5112\nK127 = 5143\nK128 = 5174\nK129 = 5205\nK130 = 5236\nK131 = 5267\nK132 = 5298\nK133 = 5329\nK134 = 5360\nK135 = 5391\nK136 = 5422\nK137 = 5453\nK138 = 5484\nK139 = 5515\nK140 = 5546\nK141 = 5577\nK142 = 5608\nK143 = 5639\nK144 = 5670\nK145 = 5701\nK146 = 5732\nK147 = 5763\nK148 = 5794\nK149 = 5825\nK150 = 5856\nK151 = 5887\nK152 = 5918\nK153 = 5949\nK154 = 5980\nK155 = 6011\nK156 = 6042\nK157 = 6073\nK158 = 6104\nK159 = 6135\nK160 = 6166\nK161 = 6197\nK162 = 6228\nK163 = 6259\nK164 = 6290\nK165 = 6321\nK166 = 6352\nK167 = 6383\nK168 = 6414\nK169 = 6445\nWhich value is assigned to K123?",
+    "expected": "5019"
+  },
+  {
+    "id": "table-56",
+    "prompt": "Read this table and find the value for the requested key. Reply with only the four digits, without commentary.\nK000 = 1207\nK001 = 1238\nK002 = 1269\nK003 = 1300\nK004 = 1331\nK005 = 1362\nK006 = 1393\nK007 = 1424\nK008 = 1455\nK009 = 1486\nK010 = 1517\nK011 = 1548\nK012 = 1579\nK013 = 1610\nK014 = 1641\nK015 = 1672\nK016 = 1703\nK017 = 1734\nK018 = 1765\nK019 = 1796\nK020 = 1827\nK021 = 1858\nK022 = 1889\nK023 = 1920\nK024 = 1951\nK025 = 1982\nK026 = 2013\nK027 = 2044\nK028 = 2075\nK029 = 2106\nK030 = 2137\nK031 = 2168\nK032 = 2199\nK033 = 2230\nK034 = 2261\nK035 = 2292\nK036 = 2323\nK037 = 2354\nK038 = 2385\nK039 = 2416\nK040 = 2447\nK041 = 2478\nK042 = 2509\nK043 = 2540\nK044 = 2571\nK045 = 2602\nK046 = 2633\nK047 = 2664\nK048 = 2695\nK049 = 2726\nK050 = 2757\nK051 = 2788\nK052 = 2819\nK053 = 2850\nK054 = 2881\nK055 = 2912\nK056 = 2943\nK057 = 2974\nK058 = 3005\nK059 = 3036\nK060 = 3067\nK061 = 3098\nK062 = 3129\nK063 = 3160\nK064 = 3191\nK065 = 3222\nK066 = 3253\nK067 = 3284\nK068 = 3315\nK069 = 3346\nK070 = 3377\nK071 = 3408\nK072 = 3439\nK073 = 3470\nK074 = 3501\nK075 = 3532\nK076 = 3563\nK077 = 3594\nK078 = 3625\nK079 = 3656\nK080 = 3687\nK081 = 3718\nK082 = 3749\nK083 = 3780\nK084 = 3811\nK085 = 3842\nK086 = 3873\nK087 = 3904\nK088 = 3935\nK089 = 3966\nK090 = 3997\nK091 = 4028\nK092 = 4059\nK093 = 4090\nK094 = 4121\nK095 = 4152\nK096 = 4183\nK097 = 4214\nK098 = 4245\nK099 = 4276\nK100 = 4307\nK101 = 4338\nK102 = 4369\nK103 = 4400\nK104 = 4431\nK105 = 4462\nK106 = 4493\nK107 = 4524\nK108 = 4555\nK109 = 4586\nK110 = 4617\nK111 = 4648\nK112 = 4679\nK113 = 4710\nK114 = 4741\nK115 = 4772\nK116 = 4803\nK117 = 4834\nK118 = 4865\nK119 = 4896\nK120 = 4927\nK121 = 4958\nK122 = 4989\nK123 = 5020\nK124 = 5051\nK125 = 5082\nK126 = 5113\nK127 = 5144\nK128 = 5175\nK129 = 5206\nK130 = 5237\nK131 = 5268\nK132 = 5299\nK133 = 5330\nK134 = 5361\nK135 = 5392\nK136 = 5423\nK137 = 5454\nK138 = 5485\nK139 = 5516\nK140 = 5547\nK141 = 5578\nK142 = 5609\nK143 = 5640\nK144 = 5671\nK145 = 5702\nK146 = 5733\nK147 = 5764\nK148 = 5795\nK149 = 5826\nK150 = 5857\nK151 = 5888\nK152 = 5919\nK153 = 5950\nK154 = 5981\nK155 = 6012\nK156 = 6043\nK157 = 6074\nK158 = 6105\nK159 = 6136\nK160 = 6167\nK161 = 6198\nK162 = 6229\nK163 = 6260\nK164 = 6291\nK165 = 6322\nK166 = 6353\nK167 = 6384\nK168 = 6415\nK169 = 6446\nK170 = 6477\nK171 = 6508\nK172 = 6539\nK173 = 6570\nK174 = 6601\nK175 = 6632\nK176 = 6663\nK177 = 6694\nK178 = 6725\nK179 = 6756\nK180 = 6787\nK181 = 6818\nK182 = 6849\nK183 = 6880\nK184 = 6911\nK185 = 6942\nK186 = 6973\nK187 = 7004\nK188 = 7035\nK189 = 7066\nK190 = 7097\nK191 = 7128\nK192 = 7159\nK193 = 7190\nK194 = 7221\nK195 = 7252\nK196 = 7283\nK197 = 7314\nK198 = 7345\nK199 = 7376\nK200 = 7407\nK201 = 7438\nK202 = 7469\nK203 = 7500\nK204 = 7531\nK205 = 7562\nK206 = 7593\nK207 = 7624\nK208 = 7655\nK209 = 7686\nK210 = 7717\nK211 = 7748\nK212 = 7779\nK213 = 7810\nK214 = 7841\nK215 = 7872\nK216 = 7903\nK217 = 7934\nK218 = 7965\nK219 = 7996\nWhich value is assigned to K194?",
+    "expected": "7221"
+  }
+]
