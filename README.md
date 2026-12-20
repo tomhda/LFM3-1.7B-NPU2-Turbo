@@ -1,6 +1,47 @@
 # LFM3-1.7B-NPU2-Turbo
 
-An experimental Windows patch for [FastFlowLM v1.0.16](https://github.com/ROCm/FastFlowLM/tree/4bbd15c1e91b1e10bfaa334910257af880f62cb3) on Ryzen AI XDNA 2. It runs the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. The patch targets the text model only. Keep the modified libraries separate from the general FastFlowLM installation.
+[日本語](README.ja.md) · [Download for Windows x64](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip) · [Release notes and SHA-256](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/tag/v0.1.0)
+
+Run LiquidAI's LFM3-1.7B locally on a Ryzen AI NPU (XDNA 2). This independent Windows patch accelerates prefill in [FastFlowLM v1.0.16](https://github.com/ROCm/FastFlowLM/tree/4bbd15c1e91b1e10bfaa334910257af880f62cb3) with the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. It supports the text model `lfm3:1.7b` only.
+
+On a Ryzen AI 7 PRO 350, median request time across two passes of 56 prompts fell from **950.5 ms to 342.5 ms** with Turbo. Compatible took **721.8 ms** and reproduced all 112 original responses. Most prompts were 48–127 tokens long. [Results by input length](#median-request-time-by-input-length)
+
+## Quick start
+
+Use Windows 11 x64, an XDNA 2 NPU with the XRT driver and `xrt-smi.exe`, and 64-bit Python 3.12. The Windows release includes the two rebuilt DLLs and the matching matrix kernel.
+
+[Download the Windows ZIP](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip), extract it to an empty folder and open PowerShell there. Skip the third line if you already have `lfm3:1.7b`.
+
+```powershell
+python -m pip install -r requirements.txt
+python install.py
+.\runtime\flm.exe pull lfm3:1.7b
+python runtime.py runtime --profile turbo
+```
+
+The installer downloads the [official v1.0.16 Windows ZIP](https://github.com/ROCm/FastFlowLM/releases/tag/v1.0.16) (53 MB), checks its SHA-256 and assembles a separate `runtime` folder. It leaves existing installations alone. To reuse a downloaded ZIP, run `python install.py --stock-zip C:\Downloads\fastflowlm_1.0.16_windows_amd64.zip`. GitHub's source archive requires a [manual build](#build-a-separate-runtime).
+
+The model download is about 1.6 GB. For a custom location, set `FLM_MODEL_PATH` to the parent of `models` before both pulling and launching. Use `--profile compatible` for the original prefill threshold and lower memory use.
+
+### Send a request
+
+Open a second PowerShell window. The local API uses `http://127.0.0.1:8341/v1` and model ID `lfm3:1.7b`.
+
+```powershell
+$body = @{
+  model = 'lfm3:1.7b'
+  messages = @(@{role = 'user'; content = 'Convert 3 hours into minutes. Digits only.'})
+  temperature = 0
+  think = $false
+  max_tokens = 48
+  stream = $false
+} | ConvertTo-Json -Depth 5
+$response = Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://127.0.0.1:8341/v1/chat/completions' -ContentType 'application/json' -Body $body
+$r = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+$r.choices[0].message.content
+```
+
+The launcher sets the NPU to Performance mode, uses a 4,096-token context and disables prompt snapshots. Press Ctrl+C in the server window to stop it and restore the previous power mode.
 
 ## Choose a profile
 
@@ -128,4 +169,4 @@ The client uses greedy decoding, a 48-token output limit and no prompt reuse. Ti
 
 ## Attribution
 
-The patch modifies AMD FastFlowLM sources at revision `4bbd15c1e91b1e10bfaa334910257af880f62cb3`. See [upstream runtime license](UPSTREAM-LICENSE.txt). Model files, upstream binaries and generated kernels are excluded.
+Powered by [FastFlowLM](https://github.com/ROCm/FastFlowLM). The patch targets AMD FastFlowLM revision `4bbd15c1e91b1e10bfaa334910257af880f62cb3`. See [distribution and license details](NOTICES.md). The model is downloaded separately.

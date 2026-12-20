@@ -1,2 +1,3 @@
 * text=auto eol=lf
 *.patch -text diff whitespace=-blank-at-eol
+THIRD_PARTY_NOTICES.txt whitespace=-blank-at-eol

@@ -118,6 +118,12 @@ def stage(stock, lib, kernel, dest):
             and p.name not in ["gemm.dll", "lfm3_npu.dll"]
         ):
             shutil.copy2(p, dest / p.name)
+    for name in (
+        "LICENSE_RUNTIME.txt",
+        "LICENSE_BINARY.txt",
+        "THIRD_PARTY_NOTICES.txt",
+    ):
+        shutil.copy2(stock / name, dest / name)
     shutil.copytree((stock / MM).parent, (dest / MM).parent)
     shutil.copy2(kernel, dest / MM)
     for dll in ("gemm.dll", "lfm3_npu.dll"):
