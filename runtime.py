@@ -42,7 +42,9 @@ def power():
 
 
 @contextlib.contextmanager
-def server(directory, profile, port=0, *, trace_dir=None, prefill_min=None):
+def server(
+    directory, profile, port=0, *, trace_dir=None, prefill_min=None, prefill_mode=None
+):
     if profile not in PROFILES:
         raise ValueError(profile)
     folder = directory.resolve()
@@ -79,7 +81,11 @@ def server(directory, profile, port=0, *, trace_dir=None, prefill_min=None):
                 raise RuntimeError(
                     f"Less than {minimum} GiB available. Use compatible."
                 )
-    # Only used by the controlled comparison in check_layers.py.
+    # Experimental controls for layer and prefill diagnosis only.
+    if prefill_mode is not None:
+        if prefill_mode not in ("host", "mm", "mm+attn", "mm+attn+swa"):
+            raise ValueError("Unexpected prefill stage")
+        env["LFM3_PREFILL"] = prefill_mode
     if prefill_min is not None:
         if prefill_min not in (48, 128):
             raise ValueError("Unexpected prefill threshold")

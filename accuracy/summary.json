@@ -1,0 +1,166 @@
+{
+  "strict": {
+    "category": {
+      "bf16": 3,
+      "unpacked": 5,
+      "compatible": 5
+    },
+    "invoice": {
+      "bf16": 0,
+      "unpacked": 8,
+      "compatible": 8
+    },
+    "python": {
+      "bf16": 2,
+      "unpacked": 3,
+      "compatible": 3
+    },
+    "schedule": {
+      "bf16": 0,
+      "unpacked": 1,
+      "compatible": 1
+    },
+    "shipping": {
+      "bf16": 8,
+      "unpacked": 6,
+      "compatible": 6
+    },
+    "short": {
+      "bf16": 4,
+      "unpacked": 3,
+      "compatible": 4
+    },
+    "table": {
+      "bf16": 2,
+      "unpacked": 2,
+      "compatible": 2
+    },
+    "main": {
+      "bf16": 19,
+      "unpacked": 28,
+      "compatible": 29
+    },
+    "boundary": {
+      "bf16": 2,
+      "unpacked": 2,
+      "compatible": 2
+    }
+  },
+  "lookup": {
+    "0": {
+      "exact_host_swa": 9,
+      "exact_npu_swa": 8,
+      "exact_host_only": 1,
+      "exact_npu_only": 0,
+      "value_host_swa": 28,
+      "value_npu_swa": 26,
+      "value_host_only": 2,
+      "value_npu_only": 0
+    },
+    "1": {
+      "exact_host_swa": 7,
+      "exact_npu_swa": 9,
+      "exact_host_only": 0,
+      "exact_npu_only": 2,
+      "value_host_swa": 29,
+      "value_npu_swa": 29,
+      "value_host_only": 0,
+      "value_npu_only": 0
+    }
+  },
+  "main_pairs": {
+    "bf16_vs_unpacked": {
+      "both": 15,
+      "only_left": 4,
+      "only_right": 13,
+      "neither": 24,
+      "changed_grade": [
+        "short-5",
+        "short-6",
+        "short-8",
+        "python-13",
+        "invoice-18",
+        "invoice-22",
+        "invoice-26",
+        "category-28",
+        "invoice-30",
+        "invoice-34",
+        "shipping-37",
+        "invoice-38",
+        "schedule-39",
+        "category-40",
+        "invoice-42",
+        "shipping-45",
+        "invoice-46"
+      ]
+    },
+    "unpacked_vs_compatible": {
+      "both": 28,
+      "only_left": 0,
+      "only_right": 1,
+      "neither": 27,
+      "changed_grade": [
+        "short-3"
+      ]
+    },
+    "bf16_vs_compatible": {
+      "both": 15,
+      "only_left": 4,
+      "only_right": 14,
+      "neither": 23,
+      "changed_grade": [
+        "short-3",
+        "short-5",
+        "short-6",
+        "short-8",
+        "python-13",
+        "invoice-18",
+        "invoice-22",
+        "invoice-26",
+        "category-28",
+        "invoice-30",
+        "invoice-34",
+        "shipping-37",
+        "invoice-38",
+        "schedule-39",
+        "category-40",
+        "invoice-42",
+        "shipping-45",
+        "invoice-46"
+      ]
+    }
+  },
+  "main_48_token_responses": {
+    "bf16": [
+      "schedule-19",
+      "schedule-23",
+      "schedule-27",
+      "schedule-31",
+      "schedule-35",
+      "schedule-39",
+      "schedule-43",
+      "schedule-47"
+    ],
+    "unpacked": [
+      "python-12",
+      "schedule-19",
+      "schedule-23",
+      "schedule-27",
+      "schedule-31",
+      "schedule-35",
+      "schedule-43",
+      "schedule-47"
+    ],
+    "compatible": [
+      "short-5",
+      "python-12",
+      "schedule-19",
+      "schedule-23",
+      "schedule-27",
+      "schedule-31",
+      "schedule-35",
+      "schedule-43",
+      "schedule-47"
+    ]
+  }
+}

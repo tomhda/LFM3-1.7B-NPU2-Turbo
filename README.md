@@ -88,6 +88,8 @@ Median completion time fell 16.3% from the previous build and 8.9% from stock. C
 
 ### Output checks
 
+See the [BF16 and Q4NX comparison](accuracy/README.md) for task-level scores and the effect of changing where sliding-window attention runs during prefill.
+
 Compatible matched the original responses in both passes. Compact, Balanced and Turbo also matched each other. Changing the number of retained layers introduced no additional output differences here.
 
 Moving the NPU threshold from 128 to 48 tokens changed three answers even on the original binaries. With the threshold back at 128, all three matched again on the patched build. Both Python answers already failed strict matching on stock. The Japanese scheduling answer added an explanation to the correct time. These results do not guarantee equivalence on unseen prompts.

@@ -11,3 +11,4 @@ runs*.jsonl
 *.xclbin
 *.gguf
 *.q4nx
+*.safetensors

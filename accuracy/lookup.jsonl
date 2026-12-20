@@ -1,0 +1,120 @@
+{"mode": "mm+attn", "variant": 0, "key": 0, "expected": "1207", "answer": "1207", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 1, "expected": "1238", "answer": "K001 = 1238", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 2, "expected": "1269", "answer": "K002 = 1269\n\n1269", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 3, "expected": "1300", "answer": "K003 = 1300", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 4, "expected": "1331", "answer": "1331", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 5, "expected": "1362", "answer": "K005 = 1362", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 6, "expected": "1393", "answer": "1393", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 7, "expected": "1424", "answer": "1424", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 8, "expected": "1455", "answer": "K008 = 1455", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 9, "expected": "1486", "answer": "K009 = 1486", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 10, "expected": "1517", "answer": "K010 = 1517", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 11, "expected": "1548", "answer": "K011 = 1548", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 12, "expected": "1579", "answer": "K012 = 1579", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 13, "expected": "1610", "answer": "1610", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 14, "expected": "1641", "answer": "K014 = 1641", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 15, "expected": "1672", "answer": "K015 = 1672", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 16, "expected": "1703", "answer": "K016 = 1703", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 17, "expected": "1734", "answer": "K017 = 1734", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 18, "expected": "1765", "answer": "K018 = 1765", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 19, "expected": "1796", "answer": "K019 = 1796", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 20, "expected": "1827", "answer": "K020 = 1827", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 21, "expected": "1858", "answer": "K021 = 1858", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 22, "expected": "1889", "answer": "K022 = 1889", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 23, "expected": "1920", "answer": "2106", "exact": false, "value": false}
+{"mode": "mm+attn", "variant": 0, "key": 24, "expected": "1951", "answer": "2075", "exact": false, "value": false}
+{"mode": "mm+attn", "variant": 0, "key": 25, "expected": "1982", "answer": "K025 = 1982", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 26, "expected": "2013", "answer": "2013", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 27, "expected": "2044", "answer": "2044", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 28, "expected": "2075", "answer": "2075", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 0, "key": 29, "expected": "2106", "answer": "2106", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 0, "expected": "1207", "answer": "1207", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 1, "expected": "1238", "answer": "K001 = 1238\n\n1238", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 2, "expected": "1269", "answer": "K002 = 1269\n\n1269", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 3, "expected": "1300", "answer": "K003 = 1300", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 4, "expected": "1331", "answer": "1331", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 5, "expected": "1362", "answer": "K005 = 1362", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 6, "expected": "1393", "answer": "K006 = 1393", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 7, "expected": "1424", "answer": "1424", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 8, "expected": "1455", "answer": "K008 = 1455", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 9, "expected": "1486", "answer": "2106", "exact": false, "value": false}
+{"mode": "mm+attn+swa", "variant": 0, "key": 10, "expected": "1517", "answer": "K010 = 1517", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 11, "expected": "1548", "answer": "K011 = 1548", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 12, "expected": "1579", "answer": "K012 = 1579", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 13, "expected": "1610", "answer": "1610", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 14, "expected": "1641", "answer": "K014 = 1641", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 15, "expected": "1672", "answer": "K015 = 1672", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 16, "expected": "1703", "answer": "K016 = 1703", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 17, "expected": "1734", "answer": "K017 = 1734", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 18, "expected": "1765", "answer": "K018 = 1765", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 19, "expected": "1796", "answer": "K019 = 1796", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 20, "expected": "1827", "answer": "K020 = 1827", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 21, "expected": "1858", "answer": "K021 = 1858", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 22, "expected": "1889", "answer": "K022 = 1889", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 23, "expected": "1920", "answer": "2106", "exact": false, "value": false}
+{"mode": "mm+attn+swa", "variant": 0, "key": 24, "expected": "1951", "answer": "2075", "exact": false, "value": false}
+{"mode": "mm+attn+swa", "variant": 0, "key": 25, "expected": "1982", "answer": "2013? Wait, check the list: K025 = 1982. Let me verify:\n\nK000 = 1207  \nK001 = 1238  \n...  \nK024 = 1951  \nK025 = 198", "exact": false, "value": false}
+{"mode": "mm+attn+swa", "variant": 0, "key": 26, "expected": "2013", "answer": "2013", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 27, "expected": "2044", "answer": "2044", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 28, "expected": "2075", "answer": "2075", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 0, "key": 29, "expected": "2106", "answer": "2106", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 29, "expected": "4951", "answer": "4152", "exact": false, "value": false}
+{"mode": "mm+attn+swa", "variant": 1, "key": 28, "expected": "4152", "answer": "4152", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 27, "expected": "4763", "answer": "4763", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 26, "expected": "5374", "answer": "K026 = 5374", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 25, "expected": "4575", "answer": "K025 = 4575", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 24, "expected": "5186", "answer": "K024 = 5186", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 23, "expected": "4387", "answer": "K023 = 4387", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 22, "expected": "4998", "answer": "K022 = 4998", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 21, "expected": "4199", "answer": "K021 = 4199", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 20, "expected": "4810", "answer": "4810", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 19, "expected": "4011", "answer": "K019 = 4011", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 18, "expected": "4622", "answer": "4622", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 17, "expected": "5233", "answer": "K017 = 5233", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 16, "expected": "4434", "answer": "K016 = 4434", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 15, "expected": "5045", "answer": "K015 = 5045", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 14, "expected": "4246", "answer": "K014 = 4246\n\n4246", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 13, "expected": "4857", "answer": "4857", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 12, "expected": "4058", "answer": "K012 = 4058", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 11, "expected": "4669", "answer": "K011 = 4669\n\n4669", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 10, "expected": "5280", "answer": "K010 = 5280", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 9, "expected": "4481", "answer": "K009 = 4481", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 8, "expected": "5092", "answer": "K008 = 5092", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 7, "expected": "4293", "answer": "4293", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 6, "expected": "4904", "answer": "K006 = 4904", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 5, "expected": "4105", "answer": "4105", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 4, "expected": "4716", "answer": "4716", "exact": true, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 3, "expected": "5327", "answer": "K003 = 5327", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 2, "expected": "4528", "answer": "K002 = 4528\n\n4528", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 1, "expected": "5139", "answer": "K001 = 5139", "exact": false, "value": true}
+{"mode": "mm+attn+swa", "variant": 1, "key": 0, "expected": "4340", "answer": "4340", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 29, "expected": "4951", "answer": "4152", "exact": false, "value": false}
+{"mode": "mm+attn", "variant": 1, "key": 28, "expected": "4152", "answer": "4152", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 27, "expected": "4763", "answer": "4763", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 26, "expected": "5374", "answer": "K026 = 5374", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 25, "expected": "4575", "answer": "K025 = 4575", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 24, "expected": "5186", "answer": "K024 = 5186", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 23, "expected": "4387", "answer": "K023 = 4387", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 22, "expected": "4998", "answer": "K022 = 4998", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 21, "expected": "4199", "answer": "K021 = 4199", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 20, "expected": "4810", "answer": "4810", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 19, "expected": "4011", "answer": "K019 = 4011", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 18, "expected": "4622", "answer": "K018 = 4622\n\n4622", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 17, "expected": "5233", "answer": "K017 = 5233", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 16, "expected": "4434", "answer": "K016 = 4434", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 15, "expected": "5045", "answer": "K015 = 5045", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 14, "expected": "4246", "answer": "K014 = 4246\n\n4246", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 13, "expected": "4857", "answer": "4857", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 12, "expected": "4058", "answer": "K012 = 4058", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 11, "expected": "4669", "answer": "K011 = 4669\n\n4669", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 10, "expected": "5280", "answer": "K010 = 5280", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 9, "expected": "4481", "answer": "K009 = 4481", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 8, "expected": "5092", "answer": "K008 = 5092", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 7, "expected": "4293", "answer": "K007 = 4293", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 6, "expected": "4904", "answer": "K006 = 4904", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 5, "expected": "4105", "answer": "4105", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 4, "expected": "4716", "answer": "4716", "exact": true, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 3, "expected": "5327", "answer": "K003 = 5327", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 2, "expected": "4528", "answer": "K002 = 4528\n\n4528", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 1, "expected": "5139", "answer": "K001 = 5139", "exact": false, "value": true}
+{"mode": "mm+attn", "variant": 1, "key": 0, "expected": "4340", "answer": "4340", "exact": true, "value": true}
