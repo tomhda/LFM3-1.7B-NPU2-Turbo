@@ -61,14 +61,20 @@ class Regression(unittest.TestCase):
             .splitlines()
         ]
         changed = summarize(folder / "results.jsonl")["compact"]["different_vs_stock"]
-        self.assertEqual(len(records), 3)
-        self.assertEqual(sorted(r["id"] for r in records), changed)
+        self.assertEqual(len(records), 6)
+        long_cases = {"boundary-128": 128, "boundary-129": 129, "table-56": 1582}
+        self.assertEqual(
+            sorted(r["id"] for r in records), sorted([*changed, *long_cases])
+        )
         for record in records:
             stock = record["stock"]
             self.assertEqual(len(stock["sha256"]), 24)
             for digest_value in stock["sha256"]:
                 self.assertRegex(digest_value, r"^[a-f0-9]{64}$")
             self.assertEqual(stock, record["compatible"])
+            if record["id"] in long_cases:
+                self.assertEqual(stock["tokens"], long_cases[record["id"]])
+                continue
             self.assertEqual(stock["answer"], record["compact128"])
             self.assertNotEqual(stock["answer"], record["stock48"])
             self.assertEqual(record["stock48"], record["compact48"])
@@ -115,6 +121,26 @@ class Regression(unittest.TestCase):
             self.assertTrue(reference.strip())
             for profile in PROFILES:
                 self.assertEqual(answers[profile, length], reference, (profile, length))
+
+    def test_long_comparison(self):
+        path = Path(__file__).with_name("long.jsonl")
+        rows = [
+            json.loads(line) for line in path.read_text(encoding="utf8").splitlines()
+        ]
+        self.assertEqual(
+            [r["profile"] for r in rows],
+            ["stock", "previous", "compatible", "compatible", "previous", "stock"],
+        )
+        order = [r["id"] for r in rows[0]["rows"]]
+        for i, row in enumerate(rows):
+            self.assertEqual(
+                [r["id"] for r in row["rows"]], order if i < 3 else order[::-1]
+            )
+        for mode, group in summarize(path, long_only=True).items():
+            self.assertEqual(group["by_length"]["128plus"]["count"], 16, mode)
+            self.assertEqual(group["by_length"]["all"]["unique"], 8, mode)
+            self.assertEqual(group["unstable"], [], mode)
+            self.assertEqual(group["different_vs_stock"], [], mode)
 
     def test_bad_pair(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,7 +11,32 @@
      static constexpr uint32_t r = 8;
 --- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_cpu.hpp
 +++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_cpu.hpp
-@@ -155,40 +155,36 @@
+@@ -91,6 +91,15 @@
+ #endif
+ }
+ 
++// Limit the short host loops around NPU dispatch without changing the team
++// used by CPU-only prefill. OpenMP evaluates num_threads on the caller.
++inline thread_local bool in_npu_prefill = false;
++struct npu_prefill_scope {
++    const bool previous = in_npu_prefill;
++    npu_prefill_scope() { in_npu_prefill = true; }
++    ~npu_prefill_scope() { in_npu_prefill = previous; }
++};
++
+ /// Threads for the host kernels: one per physical core (SMT siblings add no FMA throughput). FLM_PREFILL_THREADS overrides.
+ inline int host_threads() {
+     static const int nt = [] {
+@@ -107,7 +116,7 @@
+         }
+         return n < 1 ? 1 : n;
+     }();
+-    return nt;
++    return in_npu_prefill && nt > 4 ? 4 : nt;
+ }
+ 
+ // ---------------------------------------------------------------------------------------------------------------
+@@ -155,40 +164,36 @@
      size_t bytes() const { return (size_t)row_blocks() * col_blocks() * QB_BYTES; }
  };
  
@@ -19,8 +44,9 @@
 -///        contiguous, which is the order the matmul wants).
 -inline void dequant_block_row(float* dst, const qmat& m, int rb) {
 -    const int cbs = m.cols / QB_COLS;
-+/// Expand one quantization block into the per-thread 32 KiB panel.
-+inline void dequant_panel(float* dst, const qmat& m, int rb, int cb) {
++/// Visit a quantization block in increasing input-column order.
++template<class Emit>
++inline void dequant_block(const qmat& m, int rb, int cb, Emit emit) {
      const __m128i nib = _mm_set1_epi8(0x0F);
 -    for (int cb = 0; cb < cbs; cb++) {
 -        const uint8_t* blk = m.block(rb, cb);
@@ -42,7 +68,6 @@
 +            z[p] = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(zb), 16));
 +        }
 +        for (int c = g * QB_GROUP; c < (g + 1) * QB_GROUP; c++) {
-+            float* out = dst + (size_t)c * QB_ROWS;
              for (int p = 0; p < 2; p++) {
 -                __m256i sb = _mm256_loadu_si256((const __m256i*)(scale + g * 32 + p * 16));
 -                __m256i zb = _mm256_loadu_si256((const __m256i*)(mins + g * 32 + p * 16));
@@ -75,15 +100,36 @@
 +                    q = _mm512_sub_epi32(_mm512_xor_si512(q, _mm512_set1_epi32(8)), _mm512_set1_epi32(8));
                  }
 +                __m512 w = _mm512_fmadd_ps(_mm512_cvtepi32_ps(q), s[p], z[p]);
-+                _mm512_storeu_ps(out + p * 16, w);
++                emit(c, p, w);
              }
          }
      }
-@@ -200,51 +196,53 @@
+@@ -200,51 +205,76 @@
  inline void matmul(uint16_t* y, int ldy, const qmat& W, const uint16_t* x, int ldx, int L) {
      const int K = W.cols;
      const int row_blocks = W.rows / QB_ROWS;
 -    std::vector<float> xf((size_t)L * K);
++    if (L == 1) {
++        // The LM head only consumes the last token. Fuse unpacking and GEMV
++        // without materializing an FP32 panel or evaluating seven zero rows.
++        std::vector<float> input(K);
++        for (int k = 0; k < K; k++) input[k] = bf2f(x[k]);
++        #pragma omp parallel for num_threads(host_threads()) schedule(static)
++        for (int rb = 0; rb < row_blocks; rb++) {
++            __m512 sums[2] = {_mm512_setzero_ps(), _mm512_setzero_ps()};
++            for (int cb = 0; cb < W.col_blocks(); cb++) {
++                const float* in = input.data() + cb * QB_COLS;
++                dequant_block(W, rb, cb, [&](int c, int half, __m512 w) {
++                    sums[half] = _mm512_fmadd_ps(_mm512_set1_ps(in[c]), w, sums[half]);
++                });
++            }
++            alignas(64) float out[QB_ROWS];
++            _mm512_store_ps(out, sums[0]);
++            _mm512_store_ps(out + 16, sums[1]);
++            for (int r = 0; r < QB_ROWS; r++) y[rb * QB_ROWS + r] = f2bf(out[r]);
++        }
++        return;
++    }
 +    // Offset consecutive token rows by a cache line to avoid power-of-two aliasing.
 +    constexpr int batch = 8;
 +    const int padded = (L + batch - 1) / batch * batch;
@@ -117,7 +163,9 @@
 +            // Accumulate in increasing K order. Carry fp32 values across panels,
 +            // rounding to bf16 only after the last panel, as in the reference path.
 +            for (int cb = 0; cb < W.col_blocks(); cb++) {
-+                dequant_panel(panel, W, rb, cb);
++                dequant_block(W, rb, cb, [&](int c, int half, __m512 w) {
++                    _mm512_store_ps(panel + c * QB_ROWS + half * 16, w);
++                });
 +                for (int l = 0; l < padded; l += batch) {
 +                    float* acc = partial.data() + (size_t)l * QB_ROWS;
 +                    __m512 a[batch], b[batch];
@@ -270,7 +318,34 @@
              dq_all.add(slot0_run);
 --- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
 +++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
-@@ -97,19 +97,24 @@
+@@ -35,6 +35,7 @@
+ /// Prefill of `ids` on the NPU stages (see lfm3_prefill.hpp), in passes of at most PASS_TOKENS tokens.
+ buffer<bf16> lfm3_npu::Impl::prefill_npu(std::vector<int>& ids) {
+     buffer<bf16> logits;
++    const npu_prefill_scope limit_threads;
+     const int total = (int)ids.size();
+     for (int begin = 0; begin < total; begin += lfm3_prefill_ctx::PASS_TOKENS) {
+         const int n = std::min(lfm3_prefill_ctx::PASS_TOKENS, total - begin);
+@@ -54,6 +55,9 @@
+     const int D = desc.D, DQ = desc.DQ, DK = desc.DK, nh = desc.num_heads, I = desc.intermediate_size;
+     const lfm3_prefill_shape s = P.shape(n, ctx);
+     P.setup(s);
++    // Sync the active tile span including left and right padding. The ranged
++    // XRT buffer overloads include a fence. Keep full weight and KV syncs.
++    const size_t active = s.L_padded;
+     const int r0 = s.L_offset;                                   // first row of the new tokens
+     auto rows = [&](buffer<bf16>& b, int width) { return u16p(b.data()) + (size_t)r0 * width; };
+ 
+@@ -65,7 +69,7 @@
+     zero_padding(P.x, D);
+     zero_padding(P.mixer_out, DQ);
+     zero_padding(P.o, D);
+-    P.o.sync_to_device();
++    P.o.sync_to_device(active * D);
+     std::fill(P.residual.begin(), P.residual.end(), 0);
+ 
+     for (int t = 0; t < n; t++) {
+@@ -97,22 +101,27 @@
  
          // 1. dequantize this layer's weights while the host computes the operator norm
          T.tick("other");
@@ -280,7 +355,8 @@
 +        if (!ws.ready) P.dequant_start(w.proj, attn, ws);
          uint16_t* xr = rows(P.x, D);
          rms_norm_rows(xr, res, u16p(w.operator_norm.data()), n, D, desc.eps);
-         P.x.sync_to_device();
+-        P.x.sync_to_device();
++        P.x.sync_to_device(active * D);
          T.tick("norm1(host)");
 -        P.dequant_wait();
 +        if (!ws.ready) {
@@ -294,61 +370,110 @@
 -            P.q_proj(P.q, P.x, P.w_slot0);
 -            P.k_proj(P.k, P.x, P.w_slot0);
 -            P.v_proj(P.v, P.x, P.w_slot0);
+-            P.q.sync_from_device();
+-            P.k.sync_from_device();
+-            P.v.sync_from_device();
 +            P.q_proj(P.q, P.x, ws.w_slot0);
 +            P.k_proj(P.k, P.x, ws.w_slot0);
 +            P.v_proj(P.v, P.x, ws.w_slot0);
-             P.q.sync_from_device();
-             P.k.sync_from_device();
-             P.v.sync_from_device();
-@@ -157,16 +162,16 @@
++            P.q.sync_from_device(active * DQ);
++            P.k.sync_from_device(active * DK);
++            P.v.sync_from_device(active * DK);
+             T.tick("qkv_gemm");
+             check("q_proj", li, w.q_proj, xr, D, rows(P.q, DQ), DQ);
+             check("k_proj", li, w.k_proj, xr, D, rows(P.k, DK), DK);
+@@ -122,8 +131,8 @@
+             for (auto& v : g) v = f2bf(sigmoidf(bf2f(v)));
+             uint16_t* qr = rows(P.q, DQ);
+             attn_norm_rope_cache(li, w, qr, rows(P.k, DK), rows(P.v, DK), n, s.L_begin);
+-            P.q.sync_to_device();                               // q and k were modified in place: flush the dirty lines now
+-            P.k.sync_to_device();
++            P.q.sync_to_device(active * DQ);                               // q and k were modified in place: flush the dirty lines now
++            P.k.sync_to_device(active * DK);
+             T.tick("gate+rope(host)");
+             const bool on_npu = w.kind == lfm3_block_kind::sliding_attention ? stage_attn_swa : stage_attn_full;
+             uint16_t* mr = rows(P.mixer_out, DQ);
+@@ -132,7 +141,7 @@
+                 const int window = w.kind == lfm3_block_kind::sliding_attention ? (int)desc.sliding_window : 0;
+                 npu_app& app = P.attention_app(s, window);
+                 app(P.mixer_out, P.q, kv_cache[li]);
+-                P.mixer_out.sync_from_device();
++                P.mixer_out.sync_from_device(active * DQ);
+                 #pragma omp parallel for num_threads(host_threads()) schedule(static) if(n >= 16)
+                 for (int t = 0; t < n; t++)                         // per-head output gate
+                     for (int hd = 0; hd < nh; hd++) {
+@@ -155,20 +164,20 @@
+             } else {
+                 attn_host_core(li, w, qr, g.data(), mr, n, s.L_begin);
              }
-             P.mixer_out.sync_to_device();
+-            P.mixer_out.sync_to_device();
++            P.mixer_out.sync_to_device(active * DQ);
              T.tick("attention");
 -            P.o_proj(P.o, P.mixer_out, P.w_o);
 +            P.o_proj(P.o, P.mixer_out, ws.w_o);
          } else {
 -            P.conv_in_proj(P.bcx, P.x, P.w_slot0);
+-            P.bcx.sync_from_device();
 +            P.conv_in_proj(P.bcx, P.x, ws.w_slot0);
-             P.bcx.sync_from_device();
++            P.bcx.sync_from_device(active * (3 * D));
              T.tick("conv_in_gemm");
              check("conv_in", li, w.conv_in, xr, D, rows(P.bcx, 3 * D), 3 * D);
              conv_core(li, w, rows(P.bcx, 3 * D), rows(P.mixer_out, DQ), n);
-             P.mixer_out.sync_to_device();
+-            P.mixer_out.sync_to_device();
++            P.mixer_out.sync_to_device(active * DQ);
              T.tick("conv(host)");
 -            P.o_proj(P.o, P.mixer_out, P.w_o);
+-        }
+-        P.o.sync_from_device();
 +            P.o_proj(P.o, P.mixer_out, ws.w_o);
-         }
-         P.o.sync_from_device();
++        }
++        P.o.sync_from_device(active * D);
          T.tick("o_gemm");
-@@ -185,13 +190,13 @@
+         check("out/o_proj", li, attn ? w.o_proj : w.conv_out, rows(P.mixer_out, DQ), DQ, rows(P.o, D), D);
+         if (verify && li >= 1 && li <= 4) {   // which layer's weights did the kernel really use?
+@@ -184,16 +193,16 @@
+ 
          // 3. FFN
          rms_norm_rows(xr, res, u16p(w.ffn_norm.data()), n, D, desc.eps);
-         P.x.sync_to_device();
+-        P.x.sync_to_device();
 -        P.w_up.sync_to_device();
 -        P.up_proj(P.up, P.x, P.w_up);
+-        P.up.sync_from_device();
++        P.x.sync_to_device(active * D);
 +        ws.w_up.sync_to_device();
 +        P.up_proj(P.up, P.x, ws.w_up);
-         P.up.sync_from_device();
++        P.up.sync_from_device(active * I);
          T.tick("up_gemm");
          check("up", li, w.w3, xr, D, rows(P.up, I), I);
 -        P.w_gate.sync_to_device();
 -        P.gate_proj(P.gate, P.x, P.w_gate);          // SiLU is applied in the kernel
+-        P.gate.sync_from_device();
+-        P.hid.sync_from_device();
 +        ws.w_gate.sync_to_device();
 +        P.gate_proj(P.gate, P.x, ws.w_gate);          // SiLU is applied in the kernel
-         P.gate.sync_from_device();
-         P.hid.sync_from_device();
++        P.gate.sync_from_device(active * I);
++        P.hid.sync_from_device(active * I);
          T.tick("gate_gemm");
-@@ -211,11 +216,11 @@
+         if (verify && li <= 3) {   // gate: SiLU(host gate matmul) against the kernel output
+             std::vector<uint16_t> ref((size_t)n * I);
+@@ -209,14 +218,14 @@
+             const size_t cnt = (size_t)s.L_padded * I;
+             mul_bf16_array(u16p(P.hid.data()), u16p(P.gate.data()), u16p(P.up.data()), cnt);
          }
-         P.hid.sync_to_device();
+-        P.hid.sync_to_device();
++        P.hid.sync_to_device(active * I);
          T.tick("gate*up(host)");
 -        P.w_down.sync_to_device();
 +        ws.w_down.sync_to_device();
          // these round trips look redundant, but dropping them corrupts what the gemm reads (carried over from the LFM2 engine)
-         P.o.sync_from_device();
-         P.o.sync_to_device();
+-        P.o.sync_from_device();
+-        P.o.sync_to_device();
 -        P.down_proj(P.o, P.hid, P.w_down);
+-        P.o.sync_from_device();
++        P.o.sync_from_device(active * D);
++        P.o.sync_to_device(active * D);
 +        P.down_proj(P.o, P.hid, ws.w_down);
-         P.o.sync_from_device();
++        P.o.sync_from_device(active * D);
          T.tick("down_gemm");
          check("down", li, w.w2, rows(P.hid, I), I, rows(P.o, D), D);
+         rms_norm_residual_rows(res, rows(P.o, D), u16p(w.post_ffn_norm.data()), n, D, desc.eps);

@@ -1,4 +1,4 @@
-"""Check weight reuse across the 2,048-token NPU prefill pass boundary."""
+"""Check NPU prefill and weight reuse at tile and pass boundaries."""
 
 import argparse
 import json
@@ -8,6 +8,11 @@ from benchmark import ask
 from runtime import PROFILES, server
 
 EXTRAS = {
+    128: " Check.",
+    129: " Check twice.",
+    255: " Check twice.",
+    256: " Check each row.",
+    257: " Check each row carefully.",
     2047: " Check twice.",
     2048: " Check each row.",
     2049: " Check each row carefully.",
@@ -22,7 +27,8 @@ def prompt(length):
     )
     rows = (length - 42) // 7
     table = "".join(f"K{i:03} = {1207 + 31 * i:04}\n" for i in range(rows))
-    return header + EXTRAS[length] + "\n" + table + "Which value is assigned to K194?"
+    key = "K009" if rows < 195 else "K194"
+    return header + EXTRAS[length] + "\n" + table + f"Which value is assigned to {key}?"
 
 
 def main():

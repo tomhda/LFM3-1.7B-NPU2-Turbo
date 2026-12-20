@@ -1,18 +1,20 @@
+import argparse
 import json
-import sys
 from pathlib import Path
 from statistics import median
 
 
-def summarize(path):
+def summarize(path, *, long_only=False):
     runs = [json.loads(s) for s in path.read_text(encoding="utf8").splitlines()]
     cases = json.loads(
         Path(__file__).with_name("cases.json").read_text(encoding="utf8")
     )
+    if long_only:
+        cases = [q for q in cases if q["id"].startswith("table-")]
     correct = {q["id"]: q["expected"] for q in cases}
     result = {}
     reference = {}
-    for mode in ["stock", "compatible", "compact", "balanced", "turbo"]:
+    for mode in ["stock", "previous", "compatible", "compact", "balanced", "turbo"]:
         subset = [g for g in runs if g["profile"] == mode]
         if not subset:
             continue
@@ -57,4 +59,8 @@ def summarize(path):
 
 
 if __name__ == "__main__":
-    print(json.dumps(summarize(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("results", type=Path)
+    parser.add_argument("--long-only", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(summarize(args.results, long_only=args.long_only), indent=2))

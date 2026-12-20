@@ -4,7 +4,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-from runtime import MODEL, client, psutil, server
+from build import digest
+from runtime import MODEL, PROFILES, client, psutil, server
 
 
 def ask(url, prompt):
@@ -60,15 +61,33 @@ def run(args):
     tests = json.loads(
         Path(__file__).with_name("cases.json").read_text(encoding="utf-8-sig")
     )
+    if args.long_only:
+        tests = [q for q in tests if q["id"].startswith("table-")]
     assert len({q["prompt"] for q in tests}) == len(tests)
+    order = args.order.split(",")
+    for name in order:
+        if name not in (*PROFILES, "previous"):
+            raise ValueError(f"Unknown profile {name!r}")
+    if "previous" in order:
+        if args.previous is None:
+            raise ValueError("Pass --previous with the prior Compatible runtime")
+        if digest(args.previous / "lfm3_npu.dll") == digest(
+            args.custom / "lfm3_npu.dll"
+        ):
+            raise ValueError("Previous and current LFM3 DLLs are identical")
     seen = set()
     with args.output.open("x", encoding="utf8") as f:
-        for i, profile in enumerate(args.order.split(",")):
+        for profile in order:
             battery = psutil.sensors_battery()
             if battery and not battery.power_plugged:
                 raise RuntimeError("Connect AC power")
             avail = psutil.virtual_memory().available
-            with server(args.stock if profile == "stock" else args.custom, profile) as (
+            folder = args.stock if profile == "stock" else args.custom
+            launch_profile = profile
+            if profile == "previous":
+                folder = args.previous
+                launch_profile = "compatible"
+            with server(folder, launch_profile) as (
                 url,
                 p,
                 load,
@@ -110,6 +129,14 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     for name in ("stock", "custom", "output"):
         a.add_argument(name, type=Path)
+    a.add_argument(
+        "--long-only",
+        action="store_true",
+        help="Run the eight 182–1582 token table lookups",
+    )
+    a.add_argument(
+        "--previous", type=Path, help="Staged runtime from 93a13b8 for comparison"
+    )
     a.add_argument(
         "--order",
         default="stock,compatible,compact,balanced,turbo,turbo,balanced,compact,compatible,stock",

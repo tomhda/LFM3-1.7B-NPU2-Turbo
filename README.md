@@ -4,21 +4,23 @@ An experimental Windows patch for [FastFlowLM v1.0.16](https://github.com/ROCm/F
 
 ## Choose a profile
 
-| Profile | NPU prefill starts at | Retained layers | Host threads on the test PC |
+| Profile | NPU prefill starts at | Retained layers | Host threads during CPU / NPU prefill |
 | --- | ---: | ---: | ---: |
-| `compatible` (default) | 128 tokens | 0 | 16 |
-| `compact` | 48 tokens | 0 | 4 |
-| `balanced` | 48 tokens | 8 | 4 |
-| `turbo` | 48 tokens | 24 | 4 |
+| `compatible` (default) | 128 tokens | 0 | 16 / 4 |
+| `compact` | 48 tokens | 0 | 4 / 4 |
+| `balanced` | 48 tokens | 8 | 4 / 4 |
+| `turbo` | 48 tokens | 24 | 4 / 4 |
 | `stock` (original release) | 128 tokens | 0 | Upstream default |
 
-**Compatible** keeps the original CPU/NPU split. For CPU prefill, each thread expands one 32 KiB block of weights at a time. Eight token rows reuse the same block. The AVX-512 loop accumulates in the original order and rounds to BF16 after the last block. The launcher uses up to 16 logical CPUs for this profile.
+**Compatible** keeps the original CPU/NPU split. For CPU prefill, each thread expands one 32 KiB block of weights at a time. Eight token rows reuse the same block. The AVX-512 loop accumulates in the original order and rounds to BF16 after the last block. The launcher uses up to 16 logical CPUs for CPU prefill. At 128 tokens the NPU takes over, and the host loops around NPU dispatch use at most four threads. The thread limit applies only during that NPU prefill call.
 
 **Compact, Balanced and Turbo** send 48–127 token prompts to the NPU as well. This can change the answer even with greedy decoding. Compact minimizes memory use. Balanced keeps the first eight layers of expanded projection weights between requests. Turbo keeps all 24 and benefits most from repeated requests.
 
 Each layer needs five BF16 buffers totaling 122 MiB. Uncached layers share a single scratch set. Balanced adds 8 sets (976 MiB) over Compact. Turbo needs no scratch set, so it adds 23 (2,806 MiB). The launcher checks for 5 GiB of available RAM before starting Balanced and 7 GiB before Turbo. These checks allow headroom and do not measure peak memory. The weight cache holds no prompt or conversation state.
 
 All four patched profiles use a 128-row GEMM tile, with 32 input rows per NPU row. The Windows host sequence, matrix kernel and prefill padding must agree. Sequence generation overlaps the output projection.
+
+During NPU prefill, the host synchronizes only the active rows of each scratch buffer, including padding. Weight and KV cache synchronization still cover the full buffers. For the final token, the CPU unpacks each block directly into a matrix-vector product. This avoids building a 32 KiB panel and processing seven empty rows for a single token.
 
 ## Build a separate runtime
 
@@ -52,25 +54,37 @@ Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 promp
 
 | Profile | Private GiB | First text | Request end | Exact matches | Prompts changed vs stock |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 2.48 | 653.2 ms | 869.9 ms | 58/112 | 0/56 |
-| compatible | 2.49 | 561.5 ms | 722.4 ms | 58/112 | 0/56 |
-| compact | 2.48 | 483.4 ms | 614.0 ms | 56/112 | 3/56 |
-| balanced | 3.44 | 395.1 ms | 522.1 ms | 56/112 | 3/56 |
-| turbo | 5.23 | 251.5 ms | 395.4 ms | 56/112 | 3/56 |
+| stock | 2.49 | 763.5 ms | 950.5 ms | 58/112 | 0/56 |
+| compatible | 2.49 | 562.0 ms | 721.8 ms | 58/112 | 0/56 |
+| compact | 2.48 | 419.5 ms | 544.9 ms | 56/112 | 3/56 |
+| balanced | 3.44 | 346.6 ms | 473.9 ms | 56/112 | 3/56 |
+| turbo | 5.23 | 213.2 ms | 342.5 ms | 56/112 | 3/56 |
 
 The 48-token generation limit left one prompt without visible text on both passes in each profile. The first-text medians cover 110 visible responses per profile. All 112 requests count toward completion time and exact match. Private memory is the median of two end-of-pass readings for the server process.
 
-Stock varied from 783.1 ms in the first pass to 958.1 ms in the second. Compatible took 714.6 and 741.8 ms respectively. Both comparisons favored Compatible, but the size of the improvement varied.
+Stock took 921.5 ms in the first pass and 994.3 ms in the second. Compatible took 724.6 and 720.6 ms respectively.
 
 ### Median request time by input length
 
 | Input tokens | Unique prompts | Stock | Compatible | Compact | Balanced | Turbo |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 19–47 | 8 | 594.6 ms | 474.7 ms | 591.6 ms | 582.8 ms | 757.7 ms |
-| 48–127 | 40 | 839.0 ms | 718.0 ms | 594.2 ms | 504.9 ms | 348.4 ms |
-| 128–1,582 | 8 | 1174.3 ms | 1292.8 ms | 1064.4 ms | 964.0 ms | 902.1 ms |
+| 19–47 | 8 | 587.5 ms | 466.1 ms | 588.3 ms | 591.5 ms | 589.6 ms |
+| 48–127 | 40 | 960.4 ms | 720.6 ms | 527.7 ms | 457.4 ms | 325.8 ms |
+| 128–1,582 | 8 | 1150.5 ms | 1052.8 ms | 1057.0 ms | 941.5 ms | 955.7 ms |
 
-Compatible was fastest below 48 tokens. Turbo was fastest in both longer groups. All eight prompts in the 128+ group were table lookups. Compatible took 10.1% longer than stock on that group. The overall median is dominated by the 40 prompts with 48–127 tokens.
+All eight prompts with at least 128 tokens were table lookups. The overall median is dominated by the 40 prompts with 48–127 tokens.
+
+### Long prompts on the Compatible profile
+
+A [separate comparison](long.jsonl) repeated the same eight table lookups (182–1,582 tokens) in both orders. The previous build is the Compatible profile at `93a13b8`. All three builds used the same weights and 128-token threshold.
+
+| Build | Private GiB | First text | Request end |
+| --- | ---: | ---: | ---: |
+| FastFlowLM v1.0.16 | 2.48 | 852.9 ms | 1,119.3 ms |
+| Previous Compatible | 2.48 | 971.3 ms | 1,218.0 ms |
+| Current Compatible | 2.48 | 769.7 ms | 1,019.5 ms |
+
+Median completion time fell 16.3% from the previous build and 8.9% from stock. Current Compatible finished sooner in all 16 paired comparisons against each baseline. The three builds returned identical text, with 4 of 16 responses matching the requested format and value exactly. The timing comparison covers these table lookups only.
 
 ### Output checks
 
@@ -78,9 +92,9 @@ Compatible matched the original responses in both passes. Compact, Balanced and 
 
 Moving the NPU threshold from 128 to 48 tokens changed three answers even on the original binaries. With the threshold back at 128, all three matched again on the patched build. Both Python answers already failed strict matching on stock. The Japanese scheduling answer added an explanation to the correct time. These results do not guarantee equivalence on unseen prompts.
 
-[Layer checks](layers.jsonl) cover the three affected prompts (56, 65 and 84 tokens). Stock and Compatible produced identical SHA-256 hashes for the BF16 residuals after each of the 24 CPU prefill layers, across all 72 comparisons. The check runs each prompt in a fresh process and discards the tensors.
+[Layer checks](layers.jsonl) cover three CPU prefill prompts (56, 65 and 84 tokens) and three NPU prefill prompts (128, 129 and 1,582 tokens). Stock and Compatible produced identical SHA-256 hashes for the BF16 residuals after each of the 24 layers, across all 144 comparisons. The check runs each prompt in a fresh process and discards the tensors.
 
-[Four additional table lookups](passes.jsonl) span the 2,048-token prefill boundary at 2,047, 2,048, 2,049 and 3,072 tokens. Every profile returned the same text as stock for each length. Each answer contained the correct value (7221), but all included extra text. These single runs per length and profile are excluded from the latency and exact-match tables.
+[Nine additional table lookups](passes.jsonl) exercise the 128-token switch, the 256-token tile boundary and the 2,048-token pass boundary. Every profile matched stock for all nine inputs, including the wrong answer at 256 tokens (2106 for key K009, whose value is 1486). These checks use one run per length and profile and are excluded from the timing tables.
 
 See [measurements by input length](summary.json), [individual responses](results.jsonl) and [prompts with expected answers](cases.json).
 
@@ -91,6 +105,13 @@ python benchmark.py $stock runtime runs.jsonl
 python summarize.py runs.jsonl
 python check_layers.py $stock runtime checks.jsonl
 python check_passes.py $stock runtime boundaries.jsonl
+```
+
+To repeat the long comparison, stage the build from `93a13b8` separately in `runtime-previous` and run the following commands from the current checkout.
+
+```powershell
+python benchmark.py $stock runtime runs-long.jsonl --long-only --previous runtime-previous --order stock,previous,compatible,compatible,previous,stock
+python summarize.py runs-long.jsonl --long-only
 ```
 
 Use AC power. Each pass starts a fresh server and warms it once. Each profile sees the same 56 prompts in both orders. Use a new file for each output path. The suite covers short questions, Python expressions, Japanese field extraction, invoice IDs, ticket classification and table lookup. Several groups use parameterized variants. Treat this as a regression suite. It cannot estimate general model accuracy.

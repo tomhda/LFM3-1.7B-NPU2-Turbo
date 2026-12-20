@@ -7,6 +7,7 @@ from pathlib import Path
 
 from benchmark import ask
 from build import digest
+from check_passes import prompt as boundary_prompt
 from runtime import server
 
 
@@ -48,28 +49,31 @@ def main():
         stock48 = switched(args.stock, "stock", 48, cases)
         compact48 = switched(args.custom, "compact", 48, cases)
         compact128 = switched(args.custom, "compact", 128, cases)
-        for key in keys:
+        cases.update(
+            {
+                "boundary-128": boundary_prompt(128),
+                "boundary-129": boundary_prompt(129),
+                "table-56": next(
+                    q["prompt"] for q in questions if q["id"] == "table-56"
+                ),
+            }
+        )
+        for key in (*keys, "boundary-128", "boundary-129", "table-56"):
             stock = capture(args.stock, "stock", cases[key])
             custom = capture(args.custom, "compatible", cases[key])
             differences = [
                 i for i in range(24) if stock["sha256"][i] != custom["sha256"][i]
             ]
-            print(
-                json.dumps(
-                    {
-                        "id": key,
-                        "stock": stock,
-                        "compatible": custom,
-                        "stock48": stock48[key],
-                        "compact48": compact48[key],
-                        "compact128": compact128[key],
-                    }
-                ),
-                file=f,
-                flush=True,
-            )
+            record = {"id": key, "stock": stock, "compatible": custom}
+            if key in keys:
+                record.update(
+                    stock48=stock48[key],
+                    compact48=compact48[key],
+                    compact128=compact128[key],
+                )
+            print(json.dumps(record), file=f, flush=True)
             print(key, stock["tokens"], "different layers", differences, flush=True)
-            if (
+            if key in keys and (
                 stock48[key] != compact48[key]
                 or compact128[key] != stock["answer"]
                 or stock48[key] == stock["answer"]
