@@ -58,6 +58,34 @@ We asked for every key in two tables of 30 rows each, using 256 input tokens thr
 
 The CPU path recovered two values on table A. Both paths missed the same key on table B. These related synthetic queries are a diagnostic sample. The default still uses NPU sliding-window attention. [All 120 responses](lookup.jsonl)
 
+## Sliding attention at fixed inputs
+
+We captured the same queries, keys, values and sigmoid gates for both attention implementations. The [PyTorch reference](../probe_swa.py) uses FP32 scores and softmax, a causal window of 256 positions including the current one, and BF16 rounding of the probabilities, weighted values and gated output. Each of the three prompts (129, 256 and 257 tokens) contributes five layers (4, 8, 12, 16 and 20). The [relative L2 errors](swa_numerics.json) compare each gated output to this reference at the same layer input.
+
+| Prefill sliding attention | Smallest error | Largest error |
+| --- | ---: | ---: |
+| NPU | 2.1265% | 3.1509% |
+| CPU | 0.00131% | 0.00802% |
+
+The NPU difference appears even at the first token, which can only attend to itself. A window boundary alone cannot explain the difference. These measurements cover the attention operation in isolation. They do not measure the error of the entire model against the original BF16 checkpoint.
+
+### When to use Auto
+
+Auto routes sliding attention to the host when a prefill pass ends at or before context position 512 (counting from one). The cutoff limits CPU work on long prompts. It is independent of the 256-token attention window. The [24 residual hashes](swa_routes.jsonl) for Auto matched CPU at 256 and 512 tokens and NPU at 513 and 1,582. The 2,049-token check compared final responses only. Auto matched NPU across that pass boundary.
+
+The original 256-token prompt now gives `K009 = 1486` with Auto. This recovers the value and still fails exact match. To check generalization, we used eight fresh tables per length at 128, 182, 255, 256, 257, 322, 462 and 512 tokens, then repeated the experiment with different, ascending values. Each ascending table used a random starting value and increment. Both sets queried the same key positions. The second set was added after the first gave perfect value scores.
+
+| Compatible profile | Random values | Ascending values | Total value | Exact | First text | Request end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NPU | 64/64 | 61/64 | 125/128 | 43/128 | 549.3 ms | 692.3 ms |
+| Auto | 64/64 | 61/64 | 125/128 | 42/128 | 522.3 ms | 691.8 ms |
+
+Each policy saw each prompt once. Both missed the same three values. Within each set we split the prompts into two batches of 32, reversed the policy order for the second batch and warmed each server once. Times are pooled medians over 128 requests per policy. The first visible text arrived sooner in the pooled sample, with little difference in completion time. [Random responses](swa_random.jsonl) · [Ascending responses](swa_ascending.jsonl)
+
+### Turbo on the 56 mixed prompts
+
+One pass each with [NPU](swa_turbo_npu.jsonl) and [Auto](swa_turbo_auto.jsonl) changed six responses. Exact matches fell from 28 to 27. Auto solved one more Python expression (`3` in place of `6`), but added a prefix to shipping number `8250` and a key to table value `1976`. Both responses failed the requested format. Server private memory was 5.23 GiB at the end of each pass. The default NPU answers matched both earlier Turbo passes. This single-order run checks answers and memory only.
+
 ## Reproduce
 
 Use the [staged runtime](../README.md) and separate CPU reference dependencies. The recorded environment used Windows 11, Python 3.12, PyTorch 2.12.1+cpu, Transformers 5.19.0 and safetensors 0.8.0. The script loads local model code from the pinned LiquidAI revision. Review that code before running it. Keep downloaded model files outside the repository.
@@ -71,6 +99,11 @@ python accuracy.py $ref runs_unpack.jsonl --q4nx $q
 python diagnose_layers.py $ref $q runtime runs_trace.jsonl short-3 short-5 short-6 python-11 python-13 invoice-18 category-20 shipping-37 schedule-39 boundary-128 boundary-129 boundary-256 table-56
 python check_stages.py runtime runs_stages.jsonl
 python check_lookup.py runtime runs_lookup.jsonl
+python check_swa.py runtime runs_random.jsonl
+python check_swa.py runtime runs_ascending.jsonl --ascending
+python check_swa.py runtime runs_routes.jsonl --routes
+python benchmark.py $stock runtime runs_turbo_npu.jsonl --order turbo --swa npu
+python benchmark.py $stock runtime runs_turbo_auto.jsonl --order turbo --swa auto
 python accuracy_report.py
 python -m unittest
 ```
@@ -78,3 +111,7 @@ python -m unittest
 Run from the project root with new output paths. Set FLM_MODEL_PATH to the folder containing models. The report and tests read the checked-in data. The two CPU paths ran once per question with greedy decoding, thinking disabled, repetition penalty 1.0, and up to 48 new tokens. Their prompt ID hashes matched on all 65 inputs. Compatible used the same prompt texts, tokenizer file, token counts and requested settings. All nine host-prefill embedding dumps in the probe matched. NPU prefill does not emit the embedding dump. PyTorch records decoded text excluding the terminal EOS, while FastFlowLM reports visible streamed content. The nine boundary cases are separate from the main score.
 
 [BF16 outputs](bf16.jsonl) · [Unpacked outputs](unpacked.jsonl) · [Compatible runs](../results.jsonl) · [Boundary checks](../passes.jsonl) · [Scores and changed cases](summary.json)
+
+### Diagnostic build for the fixed-input comparison
+
+Use a separate checkout for the diagnostic DLL. After `python build.py prepare` with the pinned source, run `git apply --directory=build accuracy/swa_probe.patch` from the project root. Follow the regular build and staging instructions there. With PyTorch installed, run `python probe_swa.py runtime runs_numerics.json`. Each request uses a temporary directory for the input tensors and both outputs. Only the error metrics are retained. The standard build omits this extra computation and tensor capture.

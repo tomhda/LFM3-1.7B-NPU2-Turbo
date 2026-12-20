@@ -326,7 +326,20 @@
      const int total = (int)ids.size();
      for (int begin = 0; begin < total; begin += lfm3_prefill_ctx::PASS_TOKENS) {
          const int n = std::min(lfm3_prefill_ctx::PASS_TOKENS, total - begin);
-@@ -54,6 +55,9 @@
+@@ -50,10 +51,22 @@
+     if ((uint32_t)(ctx + n) > MAX_L) throw std::runtime_error("lfm3_npu: context would exceed MAX_L (" + std::to_string(MAX_L) + ")");
+     lfm3_prefill_ctx& P = *pctx;
+     static stage_timer T;
++    // Limit the policy to sliding attention during prefill. The saved KV
++    // layout, full attention, and the decode path stay the same.
++    static const int host_swa_max = [] {
++        const char* policy = std::getenv("LFM3_SWA_POLICY");
++        if (!policy || std::string(policy) == "npu") return 0;
++        if (std::string(policy) == "auto") return 512;
++        if (std::string(policy) == "cpu") return INT_MAX;
++        throw std::invalid_argument("Unknown LFM3_SWA_POLICY");
++    }();
+     T.t0 = std::chrono::steady_clock::now();
      const int D = desc.D, DQ = desc.DQ, DK = desc.DK, nh = desc.num_heads, I = desc.intermediate_size;
      const lfm3_prefill_shape s = P.shape(n, ctx);
      P.setup(s);
@@ -336,7 +349,7 @@
      const int r0 = s.L_offset;                                   // first row of the new tokens
      auto rows = [&](buffer<bf16>& b, int width) { return u16p(b.data()) + (size_t)r0 * width; };
  
-@@ -65,7 +69,7 @@
+@@ -65,7 +78,7 @@
      zero_padding(P.x, D);
      zero_padding(P.mixer_out, DQ);
      zero_padding(P.o, D);
@@ -345,7 +358,7 @@
      std::fill(P.residual.begin(), P.residual.end(), 0);
  
      for (int t = 0; t < n; t++) {
-@@ -97,22 +101,27 @@
+@@ -97,22 +110,27 @@
  
          // 1. dequantize this layer's weights while the host computes the operator norm
          T.tick("other");
@@ -382,7 +395,7 @@
              T.tick("qkv_gemm");
              check("q_proj", li, w.q_proj, xr, D, rows(P.q, DQ), DQ);
              check("k_proj", li, w.k_proj, xr, D, rows(P.k, DK), DK);
-@@ -122,8 +131,8 @@
+@@ -122,17 +140,18 @@
              for (auto& v : g) v = f2bf(sigmoidf(bf2f(v)));
              uint16_t* qr = rows(P.q, DQ);
              attn_norm_rope_cache(li, w, qr, rows(P.k, DK), rows(P.v, DK), n, s.L_begin);
@@ -391,9 +404,12 @@
 +            P.q.sync_to_device(active * DQ);                               // q and k were modified in place: flush the dirty lines now
 +            P.k.sync_to_device(active * DK);
              T.tick("gate+rope(host)");
-             const bool on_npu = w.kind == lfm3_block_kind::sliding_attention ? stage_attn_swa : stage_attn_full;
+-            const bool on_npu = w.kind == lfm3_block_kind::sliding_attention ? stage_attn_swa : stage_attn_full;
++            const bool sliding = w.kind == lfm3_block_kind::sliding_attention;
++            const bool on_npu = sliding ? stage_attn_swa && s.L_begin + n > host_swa_max : stage_attn_full;
              uint16_t* mr = rows(P.mixer_out, DQ);
-@@ -132,7 +141,7 @@
+             if (on_npu) {
+                 kv_cache[li].sync_to_device();
                  const int window = w.kind == lfm3_block_kind::sliding_attention ? (int)desc.sliding_window : 0;
                  npu_app& app = P.attention_app(s, window);
                  app(P.mixer_out, P.q, kv_cache[li]);
@@ -402,7 +418,7 @@
                  #pragma omp parallel for num_threads(host_threads()) schedule(static) if(n >= 16)
                  for (int t = 0; t < n; t++)                         // per-head output gate
                      for (int hd = 0; hd < nh; hd++) {
-@@ -155,20 +164,20 @@
+@@ -155,20 +174,20 @@
              } else {
                  attn_host_core(li, w, qr, g.data(), mr, n, s.L_begin);
              }
@@ -431,7 +447,7 @@
          T.tick("o_gemm");
          check("out/o_proj", li, attn ? w.o_proj : w.conv_out, rows(P.mixer_out, DQ), DQ, rows(P.o, D), D);
          if (verify && li >= 1 && li <= 4) {   // which layer's weights did the kernel really use?
-@@ -184,16 +193,16 @@
+@@ -184,16 +203,16 @@
  
          // 3. FFN
          rms_norm_rows(xr, res, u16p(w.ffn_norm.data()), n, D, desc.eps);
@@ -456,7 +472,7 @@
          T.tick("gate_gemm");
          if (verify && li <= 3) {   // gate: SiLU(host gate matmul) against the kernel output
              std::vector<uint16_t> ref((size_t)n * I);
-@@ -209,14 +218,14 @@
+@@ -209,14 +228,14 @@
              const size_t cnt = (size_t)s.L_padded * I;
              mul_bf16_array(u16p(P.hid.data()), u16p(P.gate.data()), u16p(P.up.data()), cnt);
          }

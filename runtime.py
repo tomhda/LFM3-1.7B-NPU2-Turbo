@@ -43,10 +43,23 @@ def power():
 
 @contextlib.contextmanager
 def server(
-    directory, profile, port=0, *, trace_dir=None, prefill_min=None, prefill_mode=None
+    directory,
+    profile,
+    port=0,
+    *,
+    trace_dir=None,
+    prefill_min=None,
+    prefill_mode=None,
+    swa="npu",
 ):
     if profile not in PROFILES:
         raise ValueError(profile)
+    if swa not in ("npu", "cpu", "auto"):
+        raise ValueError("Unknown sliding attention policy")
+    if swa != "npu" and (profile == "stock" or prefill_mode is not None):
+        raise ValueError(
+            "SWA policy requires a modified runtime and no prefill override"
+        )
     folder = directory.resolve()
     exe = folder / "flm.exe"
 
@@ -61,7 +74,10 @@ def server(
         for name in ("flm.exe", "lfm3_npu.dll", "gemm.dll", str(MM)):
             if expected.get(name) != digest(folder / name):
                 raise ValueError("Mismatched build: " + name)
-        if b"LFM3_RESIDENT_LAYERS" not in (folder / "lfm3_npu.dll").read_bytes():
+        binary = (folder / "lfm3_npu.dll").read_bytes()
+        if swa != "npu" and b"LFM3_SWA_POLICY" not in binary:
+            raise ValueError("Rebuild the LFM3 patch for the requested SWA policy")
+        if b"LFM3_RESIDENT_LAYERS" not in binary:
             raise ValueError(
                 "Rebuild and stage the current LFM3 patch before launching"
             )
@@ -75,6 +91,7 @@ def server(
     }
     if profile != "stock":
         env.update(profile_options(profile, os.cpu_count() or 1))
+        env["LFM3_SWA_POLICY"] = swa
         if profile in ("turbo", "balanced"):
             minimum = 7 if profile == "turbo" else 5
             if psutil.virtual_memory().available < minimum * 2**30:
@@ -156,10 +173,20 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("directory", type=Path)
     a.add_argument("--profile", choices=PROFILES, default="compatible")
+    a.add_argument(
+        "--swa",
+        choices=("npu", "cpu", "auto"),
+        default="npu",
+        help="Sliding attention during NPU prefill. Auto uses host attention through 512 tokens.",
+    )
     a.add_argument("--port", type=int, default=8341)
     args = a.parse_args()
     try:
-        with server(args.directory, args.profile, args.port) as (url, p, load):
+        with server(args.directory, args.profile, args.port, swa=args.swa) as (
+            url,
+            p,
+            load,
+        ):
             print(url + "/v1", MODEL, flush=True)
             while p.is_running():
                 time.sleep(1)

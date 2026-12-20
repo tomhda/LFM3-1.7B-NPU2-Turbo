@@ -48,6 +48,12 @@ Pass `--profile balanced` or another profile name to override Compatible. Rebuil
 
 Use `http://127.0.0.1:8341/v1` with model ID `lfm3:1.7b`. Set `FLM_MODEL_PATH` to the parent of `models` for a nonstandard model location. The server uses a 4,096-token context and disables prompt snapshots. Ctrl+C stops the server and restores the previous NPU power mode.
 
+### Optional sliding-window attention on the CPU
+
+Run `python runtime.py runtime --swa auto` to use the CPU for the five sliding-window layers during NPU prefill when the pass ends within the first 512 context tokens. Longer passes use NPU attention throughout. Use `--swa cpu` to run sliding attention on the CPU for every prefill pass, including long inputs. Full attention, matrix products, the profile threshold and token generation keep their existing paths. These options require a rebuilt, patched runtime.
+
+The default `--swa npu` preserves the decoding behavior measured below. Auto recovered the requested value in a 256-token example. Both modes retrieved 125 of 128 values in a [separate comparison](accuracy/README.md#sliding-attention-at-fixed-inputs). Neither reliably followed the four-digit output format.
+
 ## Measurements on a Ryzen AI 7 PRO 350
 
 Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 prompts twice (19–1,582 input tokens). The second pass reversed both the profile order and the prompt order. The table shows warm medians from 560 requests in total.

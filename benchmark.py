@@ -68,6 +68,10 @@ def run(args):
     for name in order:
         if name not in (*PROFILES, "previous"):
             raise ValueError(f"Unknown profile {name!r}")
+    if args.swa != "npu" and ("previous" in order or "stock" in order):
+        raise ValueError(
+            "Choose only patched profiles with --order for this SWA policy"
+        )
     if "previous" in order:
         if args.previous is None:
             raise ValueError("Pass --previous with the prior Compatible runtime")
@@ -87,7 +91,7 @@ def run(args):
             if profile == "previous":
                 folder = args.previous
                 launch_profile = "compatible"
-            with server(folder, launch_profile) as (
+            with server(folder, launch_profile, swa=args.swa) as (
                 url,
                 p,
                 load,
@@ -107,6 +111,7 @@ def run(args):
                 mi = p.memory_info()
                 row = {
                     "profile": profile,
+                    "swa": args.swa,
                     "load": load,
                     "warm": warm,
                     "system_delta_gib": (avail - psutil.virtual_memory().available)
@@ -141,4 +146,5 @@ if __name__ == "__main__":
         "--order",
         default="stock,compatible,compact,balanced,turbo,turbo,balanced,compact,compatible,stock",
     )
+    a.add_argument("--swa", choices=("npu", "cpu", "auto"), default="npu")
     run(a.parse_args())

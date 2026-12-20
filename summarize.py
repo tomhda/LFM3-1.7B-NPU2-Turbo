@@ -6,6 +6,9 @@ from statistics import median
 
 def summarize(path, *, long_only=False):
     runs = [json.loads(s) for s in path.read_text(encoding="utf8").splitlines()]
+    policies = {r.get("swa", "npu") for r in runs}
+    if len(policies) > 1:
+        raise ValueError("Summarize each sliding attention policy separately")
     cases = json.loads(
         Path(__file__).with_name("cases.json").read_text(encoding="utf8")
     )
@@ -55,6 +58,8 @@ def summarize(path, *, long_only=False):
                 k for k, v in scores.items() if k in reference and v != reference[k]
             ),
         }
+        if any("swa" in row for row in subset):
+            result[mode]["swa"] = subset[0].get("swa", "npu")
     return result
 
 

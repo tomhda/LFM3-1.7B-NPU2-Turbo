@@ -1,0 +1,128 @@
+{"swa": "npu", "trial": 2, "expected": "5097", "tokens": 255, "generated": 10, "answer": "K012 = 5097\n\n5097", "ttft_ms": 550.76, "elapsed_ms": 792.49, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "4591", "tokens": 322, "generated": 3, "answer": "4591", "ttft_ms": 595.91, "elapsed_ms": 691.52, "exact": true, "value": true}
+{"swa": "npu", "trial": 0, "expected": "4051", "tokens": 256, "generated": 3, "answer": "4051", "ttft_ms": 542.7, "elapsed_ms": 634.78, "exact": true, "value": true}
+{"swa": "npu", "trial": 3, "expected": "4680", "tokens": 182, "generated": 3, "answer": "4680", "ttft_ms": 517.21, "elapsed_ms": 610.16, "exact": true, "value": true}
+{"swa": "npu", "trial": 1, "expected": "8879", "tokens": 257, "generated": 10, "answer": "K015 = 8879\n\n8879", "ttft_ms": 623.54, "elapsed_ms": 873.98, "exact": false, "value": true}
+{"swa": "npu", "trial": 3, "expected": "2660", "tokens": 322, "generated": 3, "answer": "2660", "ttft_ms": 553.09, "elapsed_ms": 646.61, "exact": true, "value": true}
+{"swa": "npu", "trial": 2, "expected": "6340", "tokens": 256, "generated": 3, "answer": "6340", "ttft_ms": 541.73, "elapsed_ms": 631.31, "exact": true, "value": true}
+{"swa": "npu", "trial": 2, "expected": "8046", "tokens": 182, "generated": 7, "answer": "K011 = 8046", "ttft_ms": 545.77, "elapsed_ms": 731.77, "exact": false, "value": true}
+{"swa": "npu", "trial": 2, "expected": "5367", "tokens": 512, "generated": 7, "answer": "K040 = 5367", "ttft_ms": 705.98, "elapsed_ms": 891.87, "exact": false, "value": true}
+{"swa": "npu", "trial": 0, "expected": "8193", "tokens": 255, "generated": 7, "answer": "K006 = 8193", "ttft_ms": 504.64, "elapsed_ms": 687.34, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "5896", "tokens": 462, "generated": 7, "answer": "K041 = 5896", "ttft_ms": 667.69, "elapsed_ms": 852.22, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "7050", "tokens": 512, "generated": 7, "answer": "K063 = 7050", "ttft_ms": 675.72, "elapsed_ms": 858.56, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "8185", "tokens": 128, "generated": 7, "answer": "K003 = 8185", "ttft_ms": 420.49, "elapsed_ms": 601.41, "exact": false, "value": true}
+{"swa": "npu", "trial": 3, "expected": "7332", "tokens": 256, "generated": 7, "answer": "K026 = 7332", "ttft_ms": 499.49, "elapsed_ms": 682.09, "exact": false, "value": true}
+{"swa": "npu", "trial": 2, "expected": "2237", "tokens": 128, "generated": 3, "answer": "2465", "ttft_ms": 406.89, "elapsed_ms": 505.8, "exact": false, "value": false}
+{"swa": "npu", "trial": 0, "expected": "2838", "tokens": 462, "generated": 7, "answer": "K032 = 2838", "ttft_ms": 787.68, "elapsed_ms": 977.46, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "3794", "tokens": 182, "generated": 3, "answer": "3794", "ttft_ms": 500.15, "elapsed_ms": 587.93, "exact": true, "value": true}
+{"swa": "npu", "trial": 2, "expected": "7379", "tokens": 257, "generated": 10, "answer": "K016 = 7379\n\n7379", "ttft_ms": 630.53, "elapsed_ms": 876.06, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "2338", "tokens": 256, "generated": 48, "answer": "2502? Wait, let's check the list:\n\nK024 = 2338\n\nLooking at the pattern: K000=1354, increments by 41 each time. But for K024, it should be 1354 +", "ttft_ms": 502.15, "elapsed_ms": 1527.92, "exact": false, "value": false}
+{"swa": "npu", "trial": 2, "expected": "8423", "tokens": 462, "generated": 10, "answer": "K047 = 8423\n\n8423", "ttft_ms": 650.5, "elapsed_ms": 896.32, "exact": false, "value": true}
+{"swa": "npu", "trial": 0, "expected": "5228", "tokens": 322, "generated": 7, "answer": "K018 = 5228", "ttft_ms": 596.92, "elapsed_ms": 776.46, "exact": false, "value": true}
+{"swa": "npu", "trial": 0, "expected": "1692", "tokens": 128, "generated": 3, "answer": "1692", "ttft_ms": 433.28, "elapsed_ms": 519.52, "exact": true, "value": true}
+{"swa": "npu", "trial": 0, "expected": "6772", "tokens": 182, "generated": 3, "answer": "6772", "ttft_ms": 526.65, "elapsed_ms": 614.58, "exact": true, "value": true}
+{"swa": "npu", "trial": 3, "expected": "4645", "tokens": 462, "generated": 10, "answer": "K006 = 4645\n\n4645", "ttft_ms": 712.31, "elapsed_ms": 957.65, "exact": false, "value": true}
+{"swa": "npu", "trial": 3, "expected": "3674", "tokens": 512, "generated": 7, "answer": "K052 = 3674", "ttft_ms": 637.35, "elapsed_ms": 819.91, "exact": false, "value": true}
+{"swa": "npu", "trial": 1, "expected": "8776", "tokens": 255, "generated": 7, "answer": "K016 = 8776", "ttft_ms": 497.95, "elapsed_ms": 678.26, "exact": false, "value": true}
+{"swa": "npu", "trial": 0, "expected": "7427", "tokens": 257, "generated": 10, "answer": "K005 = 7427\n\n7427", "ttft_ms": 585.47, "elapsed_ms": 832.48, "exact": false, "value": true}
+{"swa": "npu", "trial": 2, "expected": "4284", "tokens": 322, "generated": 7, "answer": "K026 = 4284", "ttft_ms": 596.04, "elapsed_ms": 781.26, "exact": false, "value": true}
+{"swa": "npu", "trial": 3, "expected": "2226", "tokens": 128, "generated": 7, "answer": "K002 = 2226", "ttft_ms": 419.03, "elapsed_ms": 598.07, "exact": false, "value": true}
+{"swa": "npu", "trial": 3, "expected": "4664", "tokens": 257, "generated": 3, "answer": "4664", "ttft_ms": 600.8, "elapsed_ms": 693.19, "exact": true, "value": true}
+{"swa": "npu", "trial": 3, "expected": "4938", "tokens": 255, "generated": 3, "answer": "5062", "ttft_ms": 554.0, "elapsed_ms": 645.52, "exact": false, "value": false}
+{"swa": "npu", "trial": 0, "expected": "4521", "tokens": 512, "generated": 7, "answer": "K034 = 4521", "ttft_ms": 751.66, "elapsed_ms": 937.97, "exact": false, "value": true}
+{"swa": "auto", "trial": 2, "expected": "5097", "tokens": 255, "generated": 7, "answer": "K012 = 5097", "ttft_ms": 503.98, "elapsed_ms": 688.7, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "4591", "tokens": 322, "generated": 3, "answer": "4591", "ttft_ms": 597.46, "elapsed_ms": 691.3, "exact": true, "value": true}
+{"swa": "auto", "trial": 0, "expected": "4051", "tokens": 256, "generated": 3, "answer": "4051", "ttft_ms": 530.44, "elapsed_ms": 622.84, "exact": true, "value": true}
+{"swa": "auto", "trial": 3, "expected": "4680", "tokens": 182, "generated": 3, "answer": "4680", "ttft_ms": 518.24, "elapsed_ms": 613.64, "exact": true, "value": true}
+{"swa": "auto", "trial": 1, "expected": "8879", "tokens": 257, "generated": 7, "answer": "K015 = 8879", "ttft_ms": 598.05, "elapsed_ms": 794.76, "exact": false, "value": true}
+{"swa": "auto", "trial": 3, "expected": "2660", "tokens": 322, "generated": 3, "answer": "2660", "ttft_ms": 587.38, "elapsed_ms": 684.49, "exact": true, "value": true}
+{"swa": "auto", "trial": 2, "expected": "6340", "tokens": 256, "generated": 3, "answer": "6340", "ttft_ms": 493.86, "elapsed_ms": 583.92, "exact": true, "value": true}
+{"swa": "auto", "trial": 2, "expected": "8046", "tokens": 182, "generated": 7, "answer": "K011 = 8046", "ttft_ms": 517.25, "elapsed_ms": 723.36, "exact": false, "value": true}
+{"swa": "auto", "trial": 2, "expected": "5367", "tokens": 512, "generated": 7, "answer": "K040 = 5367", "ttft_ms": 784.72, "elapsed_ms": 973.24, "exact": false, "value": true}
+{"swa": "auto", "trial": 0, "expected": "8193", "tokens": 255, "generated": 7, "answer": "K006 = 8193", "ttft_ms": 508.86, "elapsed_ms": 695.2, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "5896", "tokens": 462, "generated": 7, "answer": "K041 = 5896", "ttft_ms": 725.27, "elapsed_ms": 909.12, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "7050", "tokens": 512, "generated": 7, "answer": "K063 = 7050", "ttft_ms": 728.62, "elapsed_ms": 914.67, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "8185", "tokens": 128, "generated": 7, "answer": "K003 = 8185", "ttft_ms": 393.0, "elapsed_ms": 574.45, "exact": false, "value": true}
+{"swa": "auto", "trial": 3, "expected": "7332", "tokens": 256, "generated": 7, "answer": "K026 = 7332", "ttft_ms": 502.63, "elapsed_ms": 688.87, "exact": false, "value": true}
+{"swa": "auto", "trial": 2, "expected": "2237", "tokens": 128, "generated": 3, "answer": "2465", "ttft_ms": 414.5, "elapsed_ms": 520.88, "exact": false, "value": false}
+{"swa": "auto", "trial": 0, "expected": "2838", "tokens": 462, "generated": 7, "answer": "K032 = 2838", "ttft_ms": 781.33, "elapsed_ms": 973.73, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "3794", "tokens": 182, "generated": 3, "answer": "3794", "ttft_ms": 487.79, "elapsed_ms": 582.91, "exact": true, "value": true}
+{"swa": "auto", "trial": 2, "expected": "7379", "tokens": 257, "generated": 7, "answer": "K016 = 7379", "ttft_ms": 628.58, "elapsed_ms": 812.72, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "2338", "tokens": 256, "generated": 48, "answer": "2502? Wait, check: K028 = 2502. Let's list:\n\nK000=1354\nK001=1395\nK002=1436\nK003=1477\nK004=1518", "ttft_ms": 499.52, "elapsed_ms": 1541.78, "exact": false, "value": false}
+{"swa": "auto", "trial": 2, "expected": "8423", "tokens": 462, "generated": 10, "answer": "K047 = 8423\n\n8423", "ttft_ms": 704.37, "elapsed_ms": 957.88, "exact": false, "value": true}
+{"swa": "auto", "trial": 0, "expected": "5228", "tokens": 322, "generated": 7, "answer": "K018 = 5228", "ttft_ms": 672.33, "elapsed_ms": 874.05, "exact": false, "value": true}
+{"swa": "auto", "trial": 0, "expected": "1692", "tokens": 128, "generated": 3, "answer": "1692", "ttft_ms": 410.88, "elapsed_ms": 501.54, "exact": true, "value": true}
+{"swa": "auto", "trial": 0, "expected": "6772", "tokens": 182, "generated": 3, "answer": "6772", "ttft_ms": 513.65, "elapsed_ms": 602.1, "exact": true, "value": true}
+{"swa": "auto", "trial": 3, "expected": "4645", "tokens": 462, "generated": 10, "answer": "K006 = 4645\n\n4645", "ttft_ms": 748.37, "elapsed_ms": 1001.3, "exact": false, "value": true}
+{"swa": "auto", "trial": 3, "expected": "3674", "tokens": 512, "generated": 7, "answer": "K052 = 3674", "ttft_ms": 730.19, "elapsed_ms": 919.8, "exact": false, "value": true}
+{"swa": "auto", "trial": 1, "expected": "8776", "tokens": 255, "generated": 7, "answer": "K016 = 8776", "ttft_ms": 532.15, "elapsed_ms": 723.92, "exact": false, "value": true}
+{"swa": "auto", "trial": 0, "expected": "7427", "tokens": 257, "generated": 10, "answer": "K005 = 7427\n\n7427", "ttft_ms": 602.53, "elapsed_ms": 853.8, "exact": false, "value": true}
+{"swa": "auto", "trial": 2, "expected": "4284", "tokens": 322, "generated": 7, "answer": "K026 = 4284", "ttft_ms": 585.64, "elapsed_ms": 774.0, "exact": false, "value": true}
+{"swa": "auto", "trial": 3, "expected": "2226", "tokens": 128, "generated": 7, "answer": "K002 = 2226", "ttft_ms": 417.1, "elapsed_ms": 598.02, "exact": false, "value": true}
+{"swa": "auto", "trial": 3, "expected": "4664", "tokens": 257, "generated": 3, "answer": "4664", "ttft_ms": 596.61, "elapsed_ms": 692.19, "exact": true, "value": true}
+{"swa": "auto", "trial": 3, "expected": "4938", "tokens": 255, "generated": 3, "answer": "5062", "ttft_ms": 528.24, "elapsed_ms": 621.29, "exact": false, "value": false}
+{"swa": "auto", "trial": 0, "expected": "4521", "tokens": 512, "generated": 7, "answer": "K034 = 4521", "ttft_ms": 779.44, "elapsed_ms": 970.37, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "4374", "tokens": 182, "generated": 3, "answer": "4374", "ttft_ms": 459.22, "elapsed_ms": 553.85, "exact": true, "value": true}
+{"swa": "auto", "trial": 7, "expected": "7496", "tokens": 182, "generated": 7, "answer": "K011 = 7496", "ttft_ms": 514.02, "elapsed_ms": 700.24, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "3815", "tokens": 512, "generated": 7, "answer": "K020 = 3815", "ttft_ms": 702.65, "elapsed_ms": 890.47, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "7745", "tokens": 256, "generated": 7, "answer": "K009 = 7745", "ttft_ms": 516.29, "elapsed_ms": 711.23, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "2202", "tokens": 462, "generated": 7, "answer": "K056 = 2202", "ttft_ms": 702.56, "elapsed_ms": 888.93, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "1425", "tokens": 182, "generated": 3, "answer": "1425", "ttft_ms": 490.04, "elapsed_ms": 578.83, "exact": true, "value": true}
+{"swa": "auto", "trial": 7, "expected": "6022", "tokens": 322, "generated": 3, "answer": "6022", "ttft_ms": 629.39, "elapsed_ms": 721.91, "exact": true, "value": true}
+{"swa": "auto", "trial": 7, "expected": "4101", "tokens": 512, "generated": 7, "answer": "K045 = 4101", "ttft_ms": 766.81, "elapsed_ms": 954.78, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "6433", "tokens": 322, "generated": 7, "answer": "K039 = 6433", "ttft_ms": 589.88, "elapsed_ms": 778.5, "exact": false, "value": true}
+{"swa": "auto", "trial": 7, "expected": "4557", "tokens": 462, "generated": 7, "answer": "K021 = 4557", "ttft_ms": 731.0, "elapsed_ms": 917.81, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "6214", "tokens": 257, "generated": 10, "answer": "K001 = 6214\n\n6214", "ttft_ms": 596.71, "elapsed_ms": 847.34, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "5003", "tokens": 512, "generated": 7, "answer": "K022 = 5003", "ttft_ms": 726.29, "elapsed_ms": 915.55, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "3767", "tokens": 256, "generated": 3, "answer": "3767", "ttft_ms": 581.57, "elapsed_ms": 684.06, "exact": true, "value": true}
+{"swa": "auto", "trial": 5, "expected": "4323", "tokens": 462, "generated": 7, "answer": "K023 = 4323", "ttft_ms": 781.37, "elapsed_ms": 977.29, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "2138", "tokens": 512, "generated": 7, "answer": "K009 = 2138", "ttft_ms": 738.2, "elapsed_ms": 927.11, "exact": false, "value": true}
+{"swa": "auto", "trial": 7, "expected": "5240", "tokens": 256, "generated": 10, "answer": "K013 = 5240\n\n5240", "ttft_ms": 531.54, "elapsed_ms": 790.24, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "8727", "tokens": 255, "generated": 10, "answer": "K012 = 8727\n\n8727", "ttft_ms": 496.7, "elapsed_ms": 749.92, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "6365", "tokens": 255, "generated": 7, "answer": "K005 = 6365", "ttft_ms": 498.67, "elapsed_ms": 689.76, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "5498", "tokens": 322, "generated": 7, "answer": "K021 = 5498", "ttft_ms": 622.18, "elapsed_ms": 815.0, "exact": false, "value": true}
+{"swa": "auto", "trial": 5, "expected": "4741", "tokens": 257, "generated": 10, "answer": "K021 = 4741\n\n4741", "ttft_ms": 593.42, "elapsed_ms": 851.53, "exact": false, "value": true}
+{"swa": "auto", "trial": 7, "expected": "1760", "tokens": 255, "generated": 7, "answer": "K006 = 1760", "ttft_ms": 500.69, "elapsed_ms": 713.46, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "7216", "tokens": 462, "generated": 7, "answer": "K003 = 7216", "ttft_ms": 746.43, "elapsed_ms": 943.83, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "7390", "tokens": 182, "generated": 7, "answer": "K011 = 7390", "ttft_ms": 510.07, "elapsed_ms": 703.23, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "2056", "tokens": 257, "generated": 3, "answer": "2056", "ttft_ms": 708.03, "elapsed_ms": 805.21, "exact": true, "value": true}
+{"swa": "auto", "trial": 4, "expected": "1695", "tokens": 128, "generated": 3, "answer": "1695", "ttft_ms": 430.77, "elapsed_ms": 523.61, "exact": true, "value": true}
+{"swa": "auto", "trial": 6, "expected": "4793", "tokens": 256, "generated": 7, "answer": "K016 = 4793", "ttft_ms": 557.07, "elapsed_ms": 751.51, "exact": false, "value": true}
+{"swa": "auto", "trial": 6, "expected": "1846", "tokens": 128, "generated": 3, "answer": "1846", "ttft_ms": 449.79, "elapsed_ms": 551.6, "exact": true, "value": true}
+{"swa": "auto", "trial": 5, "expected": "4288", "tokens": 128, "generated": 7, "answer": "K001 = 4288", "ttft_ms": 433.2, "elapsed_ms": 634.72, "exact": false, "value": true}
+{"swa": "auto", "trial": 4, "expected": "8588", "tokens": 322, "generated": 7, "answer": "K032 = 8588", "ttft_ms": 636.26, "elapsed_ms": 807.28, "exact": false, "value": true}
+{"swa": "auto", "trial": 7, "expected": "3046", "tokens": 257, "generated": 3, "answer": "3046", "ttft_ms": 501.74, "elapsed_ms": 580.03, "exact": true, "value": true}
+{"swa": "auto", "trial": 4, "expected": "7890", "tokens": 255, "generated": 7, "answer": "K002 = 7890", "ttft_ms": 518.39, "elapsed_ms": 698.96, "exact": false, "value": true}
+{"swa": "auto", "trial": 7, "expected": "3776", "tokens": 128, "generated": 3, "answer": "3776", "ttft_ms": 374.78, "elapsed_ms": 453.16, "exact": true, "value": true}
+{"swa": "npu", "trial": 6, "expected": "4374", "tokens": 182, "generated": 3, "answer": "4374", "ttft_ms": 489.13, "elapsed_ms": 566.96, "exact": true, "value": true}
+{"swa": "npu", "trial": 7, "expected": "7496", "tokens": 182, "generated": 7, "answer": "K011 = 7496", "ttft_ms": 455.46, "elapsed_ms": 624.56, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "3815", "tokens": 512, "generated": 7, "answer": "K020 = 3815", "ttft_ms": 621.5, "elapsed_ms": 777.87, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "7745", "tokens": 256, "generated": 7, "answer": "K009 = 7745", "ttft_ms": 473.47, "elapsed_ms": 632.92, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "2202", "tokens": 462, "generated": 7, "answer": "K056 = 2202", "ttft_ms": 711.05, "elapsed_ms": 944.55, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "1425", "tokens": 182, "generated": 3, "answer": "1425", "ttft_ms": 472.02, "elapsed_ms": 543.16, "exact": true, "value": true}
+{"swa": "npu", "trial": 7, "expected": "6022", "tokens": 322, "generated": 3, "answer": "6022", "ttft_ms": 569.07, "elapsed_ms": 656.31, "exact": true, "value": true}
+{"swa": "npu", "trial": 7, "expected": "4101", "tokens": 512, "generated": 7, "answer": "K045 = 4101", "ttft_ms": 658.68, "elapsed_ms": 848.58, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "6433", "tokens": 322, "generated": 7, "answer": "K039 = 6433", "ttft_ms": 619.69, "elapsed_ms": 843.27, "exact": false, "value": true}
+{"swa": "npu", "trial": 7, "expected": "4557", "tokens": 462, "generated": 7, "answer": "K021 = 4557", "ttft_ms": 712.71, "elapsed_ms": 899.89, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "6214", "tokens": 257, "generated": 10, "answer": "K001 = 6214\n\n6214", "ttft_ms": 616.75, "elapsed_ms": 862.53, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "5003", "tokens": 512, "generated": 7, "answer": "K022 = 5003", "ttft_ms": 703.6, "elapsed_ms": 894.58, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "3767", "tokens": 256, "generated": 3, "answer": "3767", "ttft_ms": 531.24, "elapsed_ms": 633.59, "exact": true, "value": true}
+{"swa": "npu", "trial": 5, "expected": "4323", "tokens": 462, "generated": 10, "answer": "K023 = 4323\n\n4323", "ttft_ms": 742.72, "elapsed_ms": 988.98, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "2138", "tokens": 512, "generated": 7, "answer": "K009 = 2138", "ttft_ms": 676.83, "elapsed_ms": 868.2, "exact": false, "value": true}
+{"swa": "npu", "trial": 7, "expected": "5240", "tokens": 256, "generated": 7, "answer": "K013 = 5240", "ttft_ms": 555.47, "elapsed_ms": 751.2, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "8727", "tokens": 255, "generated": 10, "answer": "K012 = 8727\n\n8727", "ttft_ms": 515.6, "elapsed_ms": 785.45, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "6365", "tokens": 255, "generated": 10, "answer": "K005 = 6365\n\n6365", "ttft_ms": 584.21, "elapsed_ms": 846.98, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "5498", "tokens": 322, "generated": 7, "answer": "K021 = 5498", "ttft_ms": 611.29, "elapsed_ms": 803.71, "exact": false, "value": true}
+{"swa": "npu", "trial": 5, "expected": "4741", "tokens": 257, "generated": 10, "answer": "K021 = 4741\n\n4741", "ttft_ms": 625.7, "elapsed_ms": 875.5, "exact": false, "value": true}
+{"swa": "npu", "trial": 7, "expected": "1760", "tokens": 255, "generated": 10, "answer": "K006 = 1760\n\n1760", "ttft_ms": 517.31, "elapsed_ms": 765.27, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "7216", "tokens": 462, "generated": 7, "answer": "K003 = 7216", "ttft_ms": 702.33, "elapsed_ms": 890.04, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "7390", "tokens": 182, "generated": 7, "answer": "K011 = 7390", "ttft_ms": 506.73, "elapsed_ms": 692.13, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "2056", "tokens": 257, "generated": 3, "answer": "2056", "ttft_ms": 627.94, "elapsed_ms": 718.97, "exact": true, "value": true}
+{"swa": "npu", "trial": 4, "expected": "1695", "tokens": 128, "generated": 3, "answer": "1695", "ttft_ms": 453.26, "elapsed_ms": 543.69, "exact": true, "value": true}
+{"swa": "npu", "trial": 6, "expected": "4793", "tokens": 256, "generated": 7, "answer": "K016 = 4793", "ttft_ms": 558.96, "elapsed_ms": 752.54, "exact": false, "value": true}
+{"swa": "npu", "trial": 6, "expected": "1846", "tokens": 128, "generated": 3, "answer": "1846", "ttft_ms": 452.45, "elapsed_ms": 541.76, "exact": true, "value": true}
+{"swa": "npu", "trial": 5, "expected": "4288", "tokens": 128, "generated": 7, "answer": "K001 = 4288", "ttft_ms": 440.17, "elapsed_ms": 630.22, "exact": false, "value": true}
+{"swa": "npu", "trial": 4, "expected": "8588", "tokens": 322, "generated": 7, "answer": "K032 = 8588", "ttft_ms": 646.95, "elapsed_ms": 850.83, "exact": false, "value": true}
+{"swa": "npu", "trial": 7, "expected": "3046", "tokens": 257, "generated": 3, "answer": "3046", "ttft_ms": 648.23, "elapsed_ms": 740.91, "exact": true, "value": true}
+{"swa": "npu", "trial": 4, "expected": "7890", "tokens": 255, "generated": 10, "answer": "K002 = 7890\n\n7890", "ttft_ms": 561.26, "elapsed_ms": 822.56, "exact": false, "value": true}
+{"swa": "npu", "trial": 7, "expected": "3776", "tokens": 128, "generated": 3, "answer": "3776", "ttft_ms": 452.51, "elapsed_ms": 544.21, "exact": true, "value": true}

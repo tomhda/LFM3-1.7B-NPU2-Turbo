@@ -1,0 +1,24 @@
+--- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
++++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
+@@ -160,6 +160,21 @@
+                         for (int d = 0; d < (int)desc.DH; d += 16)
+                             f32_to_bf16_16(p + d, _mm512_mul_ps(bf16_to_f32_16(p + d), vgv));
+                     }
++                if (window && s.L_begin == 0 && std::getenv("LFM3_DUMP_DIR")) {
++                    const std::string base = std::string(std::getenv("LFM3_DUMP_DIR")) + "/swa" + std::to_string(li);
++                    auto save = [&](const char* name, const uint16_t* ptr, size_t count) {
++                        std::FILE* file = std::fopen((base + name).c_str(), "wb");
++                        if (!file) throw std::runtime_error("SWA dump failed");
++                        const size_t written = std::fwrite(ptr, 2, count, file);
++                        if (std::fclose(file) != 0 || written != count) throw std::runtime_error("Short SWA dump");
++                    };
++                    save("q", qr, n * DQ); save("g", g.data(), n * nh);
++                    save("k", rows(P.k, DK), n * DK); save("v", rows(P.v, DK), n * DK);
++                    save("npu", mr, n * DQ);
++                    std::vector<uint16_t> ref((size_t)n * DQ);
++                    attn_host_core(li, w, qr, g.data(), ref.data(), n, s.L_begin);
++                    save("cpu", ref.data(), n * DQ);
++                }
+                 if (verify && li <= 22) {   // the kernel's attention (after the gate) against the host attention on the same q / cache
+                     std::vector<uint16_t> ref((size_t)n * DQ);
+                     attn_host_core(li, w, qr, g.data(), ref.data(), n, s.L_begin);
