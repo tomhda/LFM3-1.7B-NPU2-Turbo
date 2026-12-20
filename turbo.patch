@@ -9,6 +9,166 @@
      static constexpr uint32_t k = 512;
      static constexpr uint32_t n = 128; // for now
      static constexpr uint32_t r = 8;
+--- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_cpu.hpp
++++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_cpu.hpp
+@@ -155,40 +155,36 @@
+     size_t bytes() const { return (size_t)row_blocks() * col_blocks() * QB_BYTES; }
+ };
+ 
+-/// \brief Dequantizes block row `rb` of `m` to fp32 into dst[cols][32] (the 32 row values of one input column are
+-///        contiguous, which is the order the matmul wants).
+-inline void dequant_block_row(float* dst, const qmat& m, int rb) {
+-    const int cbs = m.cols / QB_COLS;
++/// Expand one quantization block into the per-thread 32 KiB panel.
++inline void dequant_panel(float* dst, const qmat& m, int rb, int cb) {
+     const __m128i nib = _mm_set1_epi8(0x0F);
+-    for (int cb = 0; cb < cbs; cb++) {
+-        const uint8_t* blk = m.block(rb, cb);
+-        const uint16_t* scale = reinterpret_cast<const uint16_t*>(blk);          // [8][32]
+-        const uint16_t* mins = scale + 8 * 32;                                    // [8][32]
+-        const uint8_t* qs = blk + 1024;                                           // [2][256][8]
+-        for (int g = 0; g < 8; g++) {
+-            __m512 s[2], z[2];
++    const uint8_t* blk = m.block(rb, cb);
++    const uint16_t* scale = reinterpret_cast<const uint16_t*>(blk);          // [8][32]
++    const uint16_t* mins = scale + 8 * 32;                                    // [8][32]
++    const uint8_t* qs = blk + 1024;                                           // [2][256][8]
++    for (int g = 0; g < 8; g++) {
++        __m512 s[2], z[2];
++        for (int p = 0; p < 2; p++) {
++            __m256i sb = _mm256_loadu_si256((const __m256i*)(scale + g * 32 + p * 16));
++            __m256i zb = _mm256_loadu_si256((const __m256i*)(mins + g * 32 + p * 16));
++            s[p] = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(sb), 16));
++            z[p] = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(zb), 16));
++        }
++        for (int c = g * QB_GROUP; c < (g + 1) * QB_GROUP; c++) {
++            float* out = dst + (size_t)c * QB_ROWS;
+             for (int p = 0; p < 2; p++) {
+-                __m256i sb = _mm256_loadu_si256((const __m256i*)(scale + g * 32 + p * 16));
+-                __m256i zb = _mm256_loadu_si256((const __m256i*)(mins + g * 32 + p * 16));
+-                s[p] = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(sb), 16));
+-                z[p] = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(zb), 16));
+-            }
+-            for (int c = g * QB_GROUP; c < (g + 1) * QB_GROUP; c++) {
+-                float* out = dst + (size_t)(cb * QB_COLS + c) * QB_ROWS;
+-                for (int p = 0; p < 2; p++) {
+-                    // 8 bytes -> 16 nibbles in row order: interleave low and high nibbles
+-                    __m128i b8 = _mm_loadl_epi64((const __m128i*)(qs + ((size_t)p * QB_COLS + c) * 8));
+-                    __m128i lo = _mm_and_si128(b8, nib);
+-                    __m128i hi = _mm_and_si128(_mm_srli_epi16(b8, 4), nib);
+-                    __m128i rows16 = _mm_unpacklo_epi8(lo, hi);
+-                    __m512i q = _mm512_cvtepu8_epi32(rows16);
+-                    if (m.is_signed) {
+-                        // two's complement 4-bit: (v ^ 8) - 8
+-                        q = _mm512_sub_epi32(_mm512_xor_si512(q, _mm512_set1_epi32(8)), _mm512_set1_epi32(8));
+-                    }
+-                    __m512 w = _mm512_fmadd_ps(_mm512_cvtepi32_ps(q), s[p], z[p]);
+-                    _mm512_storeu_ps(out + p * 16, w);
++                // 8 bytes -> 16 nibbles in row order: interleave low and high nibbles
++                __m128i b8 = _mm_loadl_epi64((const __m128i*)(qs + ((size_t)p * QB_COLS + c) * 8));
++                __m128i lo = _mm_and_si128(b8, nib);
++                __m128i hi = _mm_and_si128(_mm_srli_epi16(b8, 4), nib);
++                __m128i rows16 = _mm_unpacklo_epi8(lo, hi);
++                __m512i q = _mm512_cvtepu8_epi32(rows16);
++                if (m.is_signed) {
++                    // two's complement 4-bit: (v ^ 8) - 8
++                    q = _mm512_sub_epi32(_mm512_xor_si512(q, _mm512_set1_epi32(8)), _mm512_set1_epi32(8));
+                 }
++                __m512 w = _mm512_fmadd_ps(_mm512_cvtepi32_ps(q), s[p], z[p]);
++                _mm512_storeu_ps(out + p * 16, w);
+             }
+         }
+     }
+@@ -200,51 +196,53 @@
+ inline void matmul(uint16_t* y, int ldy, const qmat& W, const uint16_t* x, int ldx, int L) {
+     const int K = W.cols;
+     const int row_blocks = W.rows / QB_ROWS;
+-    std::vector<float> xf((size_t)L * K);
++    // Offset consecutive token rows by a cache line to avoid power-of-two aliasing.
++    constexpr int batch = 8;
++    const int padded = (L + batch - 1) / batch * batch;
++    const int stride = K + 16;
++    std::vector<float> xf((size_t)padded * stride);
+     for (int l = 0; l < L; l++)
+-        for (int k = 0; k < K; k++) xf[(size_t)l * K + k] = bf2f(x[(size_t)l * ldx + k]);
++        for (int k = 0; k < K; k++) xf[(size_t)l * stride + k] = bf2f(x[(size_t)l * ldx + k]);
+ 
+     #pragma omp parallel num_threads(host_threads())
+     {
+-        std::vector<float> dst((size_t)K * QB_ROWS + 16);
++        alignas(64) float panel[QB_COLS * QB_ROWS];
++        std::vector<float> partial((size_t)padded * QB_ROWS);
+         #pragma omp for schedule(static)
+         for (int rb = 0; rb < row_blocks; rb++) {
+-            dequant_block_row(dst.data(), W, rb);
+-            int l = 0;
+-            for (; l + 4 <= L; l += 4) {
+-                __m512 a0[4], a1[4];
+-                for (int j = 0; j < 4; j++) { a0[j] = _mm512_setzero_ps(); a1[j] = _mm512_setzero_ps(); }
+-                const float* xr[4];
+-                for (int j = 0; j < 4; j++) xr[j] = &xf[(size_t)(l + j) * K];
+-                for (int k = 0; k < K; k++) {
+-                    const __m512 w0 = _mm512_loadu_ps(&dst[(size_t)k * QB_ROWS]);
+-                    const __m512 w1 = _mm512_loadu_ps(&dst[(size_t)k * QB_ROWS + 16]);
+-                    for (int j = 0; j < 4; j++) {
+-                        const __m512 xv = _mm512_set1_ps(xr[j][k]);
+-                        a0[j] = _mm512_fmadd_ps(xv, w0, a0[j]);
+-                        a1[j] = _mm512_fmadd_ps(xv, w1, a1[j]);
++            // Accumulate in increasing K order. Carry fp32 values across panels,
++            // rounding to bf16 only after the last panel, as in the reference path.
++            for (int cb = 0; cb < W.col_blocks(); cb++) {
++                dequant_panel(panel, W, rb, cb);
++                for (int l = 0; l < padded; l += batch) {
++                    float* acc = partial.data() + (size_t)l * QB_ROWS;
++                    __m512 a[batch], b[batch];
++                    for (int j = 0; j < batch; j++) {
++                        a[j] = cb ? _mm512_loadu_ps(acc + j * QB_ROWS) : _mm512_setzero_ps();
++                        b[j] = cb ? _mm512_loadu_ps(acc + j * QB_ROWS + 16) : _mm512_setzero_ps();
++                    }
++                    const float* x0 = xf.data() + (size_t)l * stride + cb * QB_COLS;
++                    for (int k = 0; k < QB_COLS; k++) {
++                        const __m512 lo = _mm512_load_ps(panel + k * QB_ROWS);
++                        const __m512 hi = _mm512_load_ps(panel + k * QB_ROWS + 16);
++                        #define LFM3_STEP(J) do { \
++                            const auto v = _mm512_set1_ps(x0[(size_t)(J) * stride + k]); \
++                            a[J] = _mm512_fmadd_ps(v, lo, a[J]); \
++                            b[J] = _mm512_fmadd_ps(v, hi, b[J]); \
++                        } while (0)
++                        LFM3_STEP(0); LFM3_STEP(1); LFM3_STEP(2); LFM3_STEP(3);
++                        LFM3_STEP(4); LFM3_STEP(5); LFM3_STEP(6); LFM3_STEP(7);
++                        #undef LFM3_STEP
++                    }
++                    for (int j = 0; j < batch; j++) {
++                        _mm512_storeu_ps(acc + j * QB_ROWS, a[j]);
++                        _mm512_storeu_ps(acc + j * QB_ROWS + 16, b[j]);
+                     }
+                 }
+-                for (int j = 0; j < 4; j++) {
+-                    alignas(64) float o[32];
+-                    _mm512_store_ps(o, a0[j]);
+-                    _mm512_store_ps(o + 16, a1[j]);
+-                    for (int r = 0; r < 32; r++) y[(size_t)(l + j) * ldy + rb * 32 + r] = f2bf(o[r]);
+-                }
+             }
+-            for (; l < L; l++) {
+-                __m512 a0 = _mm512_setzero_ps(), a1 = _mm512_setzero_ps();
+-                const float* xr = &xf[(size_t)l * K];
+-                for (int k = 0; k < K; k++) {
+-                    const __m512 xv = _mm512_set1_ps(xr[k]);
+-                    a0 = _mm512_fmadd_ps(xv, _mm512_loadu_ps(&dst[(size_t)k * QB_ROWS]), a0);
+-                    a1 = _mm512_fmadd_ps(xv, _mm512_loadu_ps(&dst[(size_t)k * QB_ROWS + 16]), a1);
+-                }
+-                alignas(64) float o[32];
+-                _mm512_store_ps(o, a0);
+-                _mm512_store_ps(o + 16, a1);
+-                for (int r = 0; r < 32; r++) y[(size_t)l * ldy + rb * 32 + r] = f2bf(o[r]);
+-            }
++            for (int l = 0; l < L; l++)
++                for (int r = 0; r < QB_ROWS; r++)
++                    y[(size_t)l * ldy + rb * QB_ROWS + r] = f2bf(partial[(size_t)l * QB_ROWS + r]);
+         }
+     }
+ }
 --- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill.hpp
 +++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill.hpp
 @@ -33,7 +33,7 @@
@@ -31,11 +191,11 @@
 +    };
 +    // Only static projection weights. Never share attention or sequence state.
 +    std::vector<std::unique_ptr<weight_set>> weights;
-+    bool keep_weights = false;
++    uint32_t resident_layers = 0;
  
      // gemm apps
      npu_app q_proj, k_proj, v_proj, o_proj, conv_in_proj, up_proj, gate_proj, down_proj;
-@@ -91,11 +97,18 @@
+@@ -91,11 +97,29 @@
          if (use_runlist) dq_all = dq_mgr->create_runlist();
  
          const uint32_t D = d->D, DQ = d->DQ, I = d->intermediate_size, SLOT0 = 3 * d->D;
@@ -45,8 +205,19 @@
 -        w_gate = dq_gate.create_bo_buffer<bf16>((size_t)D * I);
 -        w_down = dq_down.create_bo_buffer<bf16>((size_t)I * D);
 +        const char* keep = std::getenv("LFM3_KEEP_WEIGHTS");
-+        keep_weights = keep && std::string(keep) == "1";
-+        weights.resize(keep_weights ? d->num_hidden_layers : 1);
++        const uint32_t layers = d->num_hidden_layers;
++        resident_layers = (keep && std::string(keep) == "1") ? layers : 0;
++        if (const char* limit = std::getenv("LFM3_RESIDENT_LAYERS")) {
++            if (!*limit) throw std::invalid_argument("Empty LFM3_RESIDENT_LAYERS");
++            resident_layers = 0;
++            for (const char* c = limit; *c; ++c) {
++                if (*c < '0' || *c > '9' || resident_layers * 10u + (*c - '0') > layers)
++                    throw std::invalid_argument("Invalid LFM3_RESIDENT_LAYERS");
++                resident_layers = resident_layers * 10u + (*c - '0');
++            }
++        }
++        // All uncached layers share one scratch set. A full cache needs no scratch.
++        weights.resize(resident_layers + (resident_layers < layers ? 1u : 0u));
 +        for (auto& entry : weights) {
 +            entry = std::make_unique<weight_set>();
 +            auto& ws = *entry;
@@ -59,7 +230,7 @@
          // up and gate share one band and are told apart by the mode argument
          dq->generate_dequant_q4_1_seq(dq_qkv.seq(), D, DQ + d->DK + d->DV, (uint32_t)d->q_off(), 0);
          dq->generate_dequant_q4_1_seq(dq_conv_in.seq(), D, SLOT0, (uint32_t)d->slot0_off(), 0);
-@@ -129,9 +142,16 @@
+@@ -129,9 +153,16 @@
          // padding rows must be zero and stay zero: nothing ever writes them
          // the dequant buffers are written by the device: flush them once so no dirty host cache line is ever written back over
          // what the kernels produce (a stale line corrupted the o-projection weights from the second layer on)
@@ -77,7 +248,7 @@
          }
          residual.assign((size_t)cap_rows * D, 0);
      }
-@@ -187,13 +207,13 @@
+@@ -187,13 +218,13 @@
      }
  
      // ---- dequantization of one layer's weights, overlapped with the caller's host work ----
@@ -99,12 +270,13 @@
              dq_all.add(slot0_run);
 --- a/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
 +++ b/flm-dev-kit/FLM_DLL/detail/lfm3_npu/lfm3_prefill_npu.cpp
-@@ -97,19 +97,23 @@
+@@ -97,19 +97,24 @@
  
          // 1. dequantize this layer's weights while the host computes the operator norm
          T.tick("other");
 -        P.dequant_start(w.proj, attn);
-+        auto& ws = *P.weights[P.keep_weights ? li : 0];
++        const bool retain = li < P.resident_layers;
++        auto& ws = *P.weights[retain ? li : P.resident_layers];
 +        if (!ws.ready) P.dequant_start(w.proj, attn, ws);
          uint16_t* xr = rows(P.x, D);
          rms_norm_rows(xr, res, u16p(w.operator_norm.data()), n, D, desc.eps);
@@ -113,7 +285,7 @@
 -        P.dequant_wait();
 +        if (!ws.ready) {
 +            P.dequant_wait();
-+            ws.ready = P.keep_weights;
++            ws.ready = retain;
 +        }
          T.tick("dequant_wait");
  
@@ -128,7 +300,7 @@
              P.q.sync_from_device();
              P.k.sync_from_device();
              P.v.sync_from_device();
-@@ -157,16 +161,16 @@
+@@ -157,16 +162,16 @@
              }
              P.mixer_out.sync_to_device();
              T.tick("attention");
@@ -148,7 +320,7 @@
          }
          P.o.sync_from_device();
          T.tick("o_gemm");
-@@ -185,13 +189,13 @@
+@@ -185,13 +190,13 @@
          // 3. FFN
          rms_norm_rows(xr, res, u16p(w.ffn_norm.data()), n, D, desc.eps);
          P.x.sync_to_device();
@@ -166,7 +338,7 @@
          P.gate.sync_from_device();
          P.hid.sync_from_device();
          T.tick("gate_gemm");
-@@ -211,11 +215,11 @@
+@@ -211,11 +216,11 @@
          }
          P.hid.sync_to_device();
          T.tick("gate*up(host)");

@@ -112,6 +112,6 @@ if __name__ == "__main__":
         a.add_argument(name, type=Path)
     a.add_argument(
         "--order",
-        default="stock,compact,turbo,turbo,compact,stock,compatible,compatible",
+        default="stock,compatible,compact,balanced,turbo,turbo,balanced,compact,compatible,stock",
     )
     run(a.parse_args())

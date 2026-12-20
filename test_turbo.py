@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from benchmark import ask
 from build import MM, digest
-from runtime import server
+from check_passes import EXTRAS
+from runtime import PROFILES, profile_options, server
 from summarize import summarize
 
 
@@ -18,6 +19,102 @@ class Regression(unittest.TestCase):
         for field in ("id", "prompt"):
             self.assertEqual(len({q[field] for q in cases}), 56)
         self.assertTrue(all(q["expected"].strip() for q in cases))
+
+    def test_memory_profiles(self):
+        settings = {k: profile_options(k, 16) for k in PROFILES}
+        self.assertEqual(settings["stock"], {})
+        self.assertEqual(settings["compatible"]["LFM3_PREFILL_MIN"], "128")
+        self.assertEqual(settings["compatible"]["LFM3_RESIDENT_LAYERS"], "0")
+        self.assertEqual(settings["compatible"]["FLM_PREFILL_THREADS"], "16")
+        for mode, n in [("compact", 0), ("balanced", 8), ("turbo", 24)]:
+            self.assertEqual(settings[mode]["LFM3_PREFILL_MIN"], "48")
+            self.assertEqual(settings[mode]["LFM3_RESIDENT_LAYERS"], str(n))
+            self.assertEqual(settings[mode]["FLM_PREFILL_THREADS"], "4")
+        self.assertEqual(profile_options("compatible", 8)["FLM_PREFILL_THREADS"], "8")
+
+    def test_compatible_answers_and_cache_parity(self):
+        rows = [
+            json.loads(s)
+            for s in Path(__file__)
+            .with_name("results.jsonl")
+            .read_text(encoding="utf8")
+            .splitlines()
+        ]
+        by_profile = {name: [] for name in PROFILES}
+        for row in rows:
+            by_profile[row["profile"]].append(
+                {a["id"]: (a["tokens"], a["answer"]) for a in row["rows"]}
+            )
+        for name, passes in by_profile.items():
+            self.assertEqual(len(passes), 2)
+            self.assertEqual(passes[0], passes[1], name)
+        self.assertEqual(by_profile["stock"], by_profile["compatible"])
+        self.assertEqual(by_profile["compact"], by_profile["balanced"])
+        self.assertEqual(by_profile["compact"], by_profile["turbo"])
+
+    def test_layer_and_threshold_evidence(self):
+        folder = Path(__file__).parent
+        records = [
+            json.loads(line)
+            for line in (folder / "layers.jsonl")
+            .read_text(encoding="utf8")
+            .splitlines()
+        ]
+        changed = summarize(folder / "results.jsonl")["compact"]["different_vs_stock"]
+        self.assertEqual(len(records), 3)
+        self.assertEqual(sorted(r["id"] for r in records), changed)
+        for record in records:
+            stock = record["stock"]
+            self.assertEqual(len(stock["sha256"]), 24)
+            for digest_value in stock["sha256"]:
+                self.assertRegex(digest_value, r"^[a-f0-9]{64}$")
+            self.assertEqual(stock, record["compatible"])
+            self.assertEqual(stock["answer"], record["compact128"])
+            self.assertNotEqual(stock["answer"], record["stock48"])
+            self.assertEqual(record["stock48"], record["compact48"])
+
+    def test_low_memory_refuses_residency_before_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / MM).parent.mkdir(parents=True)
+            names = ["flm.exe", "gemm.dll", "lfm3_npu.dll", str(MM)]
+            for name in names:
+                (p / name).write_bytes(b"LFM3_RESIDENT_LAYERS")
+            (p / "turbo.sha256").write_text(
+                "".join(digest(p / n) + "  " + n + "\n" for n in names)
+            )
+            with (
+                patch("runtime.EXE_HASH", digest(p / "flm.exe")),
+                patch("runtime.power", return_value="default"),
+                patch("runtime.psutil.virtual_memory") as memory,
+                patch("runtime.subprocess.Popen") as spawn,
+            ):
+                for profile, minimum in [("balanced", 5), ("turbo", 7)]:
+                    memory.return_value.available = minimum * 2**30 - 1
+                    with (
+                        self.assertRaisesRegex(
+                            RuntimeError, f"Less than {minimum} GiB"
+                        ),
+                        server(p, profile),
+                    ):
+                        self.fail("memory check skipped")
+                spawn.assert_not_called()
+
+    def test_pass_boundary_outputs(self):
+        records = [
+            json.loads(line)
+            for line in Path(__file__)
+            .with_name("passes.jsonl")
+            .read_text(encoding="utf8")
+            .splitlines()
+        ]
+        answers = {(row["profile"], row["tokens"]): row["answer"] for row in records}
+        self.assertEqual(len(records), len(PROFILES) * len(EXTRAS))
+        for length in EXTRAS:
+            reference = answers["stock", length]
+            self.assertTrue(reference.strip())
+            for profile in PROFILES:
+                self.assertEqual(answers[profile, length], reference, (profile, length))
 
     def test_bad_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -36,6 +133,14 @@ class Regression(unittest.TestCase):
                 server(p, "compact"),
             ):
                 self.fail("should refuse a mismatched kernel")
+
+            (p / MM).write_bytes(str(MM).encode())
+            with (
+                patch("runtime.EXE_HASH", digest(p / "flm.exe")),
+                self.assertRaisesRegex(ValueError, "Rebuild"),
+                server(p, "compatible"),
+            ):
+                self.fail("should refuse an earlier patch")
 
     def test_empty_result(self):
         from io import BytesIO

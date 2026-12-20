@@ -14,7 +14,21 @@ from build import EXE_HASH, MM, digest
 MODEL = "lfm3:1.7b"
 client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 smi = Path(os.environ["SystemRoot"]) / "System32/AMD/xrt-smi.exe"
-PROFILES = ("stock", "compatible", "compact", "turbo")
+RESIDENT = {"compatible": 0, "compact": 0, "balanced": 8, "turbo": 24}
+PROFILES = ("stock", *RESIDENT)
+
+
+def profile_options(profile, logical_cpus):
+    if profile == "stock":
+        return {}
+    compatible = profile == "compatible"
+    return {
+        "LFM3_RESIDENT_LAYERS": str(RESIDENT[profile]),
+        "LFM3_KEEP_WEIGHTS": "1" if profile == "turbo" else "0",
+        "LFM3_SEQ_OVERLAP": "1",
+        "LFM3_PREFILL_MIN": "128" if compatible else "48",
+        "FLM_PREFILL_THREADS": str(min(logical_cpus, 16)) if compatible else "4",
+    }
 
 
 def power():
@@ -28,7 +42,7 @@ def power():
 
 
 @contextlib.contextmanager
-def server(directory, profile, port=0):
+def server(directory, profile, port=0, *, trace_dir=None, prefill_min=None):
     if profile not in PROFILES:
         raise ValueError(profile)
     folder = directory.resolve()
@@ -45,6 +59,10 @@ def server(directory, profile, port=0):
         for name in ("flm.exe", "lfm3_npu.dll", "gemm.dll", str(MM)):
             if expected.get(name) != digest(folder / name):
                 raise ValueError("Mismatched build: " + name)
+        if b"LFM3_RESIDENT_LAYERS" not in (folder / "lfm3_npu.dll").read_bytes():
+            raise ValueError(
+                "Rebuild and stage the current LFM3 patch before launching"
+            )
     elif manifest.exists():
         raise ValueError("Use an original FastFlowLM distribution with stock")
     before = power()
@@ -54,14 +72,22 @@ def server(directory, profile, port=0):
         if not k.startswith(("LFM3_", "FLM_DSPARK_")) and k != "FLM_PREFILL_THREADS"
     }
     if profile != "stock":
-        env.update(
-            LFM3_KEEP_WEIGHTS="1" if profile == "turbo" else "0",
-            LFM3_SEQ_OVERLAP="1",
-            LFM3_PREFILL_MIN="128" if profile == "compatible" else "48",
-            FLM_PREFILL_THREADS="4",
-        )
-        if profile == "turbo" and psutil.virtual_memory().available < 7 * 2**30:
-            raise RuntimeError("Less than 7 GiB available. Use compact.")
+        env.update(profile_options(profile, os.cpu_count() or 1))
+        if profile in ("turbo", "balanced"):
+            minimum = 7 if profile == "turbo" else 5
+            if psutil.virtual_memory().available < minimum * 2**30:
+                raise RuntimeError(
+                    f"Less than {minimum} GiB available. Use compatible."
+                )
+    # Only used by the controlled comparison in check_layers.py.
+    if prefill_min is not None:
+        if prefill_min not in (48, 128):
+            raise ValueError("Unexpected prefill threshold")
+        env["LFM3_PREFILL_MIN"] = str(prefill_min)
+    if trace_dir is not None:
+        if not trace_dir.is_dir() or any(trace_dir.iterdir()):
+            raise ValueError("Expected a fresh, empty trace directory")
+        env["LFM3_DUMP_DIR"] = str(trace_dir.resolve())
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", port))
         port = sock.getsockname()[1]
@@ -123,7 +149,7 @@ def server(directory, profile, port=0):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("directory", type=Path)
-    a.add_argument("--profile", choices=PROFILES, default="compact")
+    a.add_argument("--profile", choices=PROFILES, default="compatible")
     a.add_argument("--port", type=int, default=8341)
     args = a.parse_args()
     try:

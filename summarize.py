@@ -12,7 +12,7 @@ def summarize(path):
     correct = {q["id"]: q["expected"] for q in cases}
     result = {}
     reference = {}
-    for mode in ["stock", "compatible", "compact", "turbo"]:
+    for mode in ["stock", "compatible", "compact", "balanced", "turbo"]:
         subset = [g for g in runs if g["profile"] == mode]
         if not subset:
             continue
