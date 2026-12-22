@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-work="$PWD/build"
+work="$PWD/build17"
 src="$work/flm-dev-kit/FLM_Xclbin/MM/host7_mt_variant_bias"
 test -f "$src/Makefile"
 test ! -e "$work/mm128.xclbin"

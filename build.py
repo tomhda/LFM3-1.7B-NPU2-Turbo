@@ -7,11 +7,11 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-REV = "4bbd15c1e91b1e10bfaa334910257af880f62cb3"
+REV = "4ea2b6c71d697e6b8514b27a2c655684e220766f"
 ENGINE = Path("flm-dev-kit/FLM_DLL")
 KERNEL = Path("flm-dev-kit/FLM_Xclbin/MM/host7_mt_variant_bias")
 MM = Path("xclbins/LFM3-1.7B-NPU2/mm.xclbin")
-EXE_HASH = "d97ec085f8fb1bcc7ec05dbbb8d15626d14b6683be88f1320d7622aaf51055b4"
+EXE_HASH = "90e1d1c4a555128e12095ff821b7ef82b97e2028d5beb1300820db910f714b2d"
 
 
 def run(*cmd, **kw):
@@ -23,7 +23,7 @@ def prepare(source, work):
         return subprocess.check_output(["git", "-C", source, *args])
 
     if git("rev-parse", "HEAD").decode().strip() != REV:
-        raise ValueError("Use the exact v1.0.16 source revision")
+        raise ValueError("Use the exact v1.0.17 source revision")
     paths = [
         ENGINE / "include",
         ENGINE / "cmake",
@@ -99,7 +99,8 @@ def build(work, cmake, xrt, lib):
 
 
 def digest(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def stage(stock, lib, kernel, dest):
@@ -118,12 +119,7 @@ def stage(stock, lib, kernel, dest):
             and p.name not in ["gemm.dll", "lfm3_npu.dll"]
         ):
             shutil.copy2(p, dest / p.name)
-    for name in (
-        "LICENSE_RUNTIME.txt",
-        "LICENSE_BINARY.txt",
-        "THIRD_PARTY_NOTICES.txt",
-    ):
-        shutil.copy2(stock / name, dest / name)
+    shutil.copy2(stock / "THIRD_PARTY_NOTICES.txt", dest)
     shutil.copytree((stock / MM).parent, (dest / MM).parent)
     shutil.copy2(kernel, dest / MM)
     for dll in ("gemm.dll", "lfm3_npu.dll"):
@@ -148,9 +144,9 @@ if __name__ == "__main__":
     b.add_argument("--cmake", default="cmake")
     c = sub.add_parser("stage")
     c.add_argument("stock", type=Path)
-    c.add_argument("--output", type=Path, default=ROOT / "runtime")
+    c.add_argument("--output", type=Path, default=ROOT / "runtime17")
     args = p.parse_args()
-    work = ROOT / "build"
+    work = ROOT / "build17"
     if args.action == "prepare":
         prepare(args.source, work)
     if args.action == "build":

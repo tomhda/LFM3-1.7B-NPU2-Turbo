@@ -22,8 +22,6 @@ class Installer(unittest.TestCase):
         with zipfile.ZipFile(self.archive, "x") as archive:
             archive.writestr("flm.exe", self.exe)
             for name in (
-                "LICENSE_BINARY.txt",
-                "LICENSE_RUNTIME.txt",
                 "THIRD_PARTY_NOTICES.txt",
                 "gemm.dll",
                 "lfm3_npu.dll",
@@ -48,12 +46,7 @@ class Installer(unittest.TestCase):
         install.install(self.root, self.archive)
         dest = self.root / "runtime"
         self.assertEqual((dest / "flm.exe").read_bytes(), self.exe)
-        for name in (
-            "LICENSE_RUNTIME.txt",
-            "LICENSE_BINARY.txt",
-            "THIRD_PARTY_NOTICES.txt",
-        ):
-            self.assertEqual((dest / name).read_bytes(), b"original")
+        self.assertEqual((dest / "THIRD_PARTY_NOTICES.txt").read_bytes(), b"original")
         for name, expected in install.PAYLOAD.items():
             path = dest / (build.MM if name == "mm.xclbin" else name)
             self.assertEqual(build.digest(path), expected)

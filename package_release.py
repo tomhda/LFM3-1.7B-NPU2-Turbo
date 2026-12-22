@@ -15,7 +15,6 @@ FILES = (
     "UPSTREAM-LICENSE.txt",
     "NOTICES.md",
     "THIRD_PARTY_NOTICES.txt",
-    "LICENSE_BINARY.txt",
     "START.md",
 )
 

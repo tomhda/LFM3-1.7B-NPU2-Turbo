@@ -12,3 +12,5 @@ runs*.jsonl
 *.gguf
 *.q4nx
 *.safetensors
+build17/
+runtime17/

@@ -12,6 +12,9 @@ import psutil
 from build import EXE_HASH, MM, digest
 
 MODEL = "lfm3:1.7b"
+DSPARK = "lfm3-dspark:1.7b"
+# Keep v0.1.0 available for previously recorded LoRA runs.
+LEGACY_EXE_HASH = "d97ec085f8fb1bcc7ec05dbbb8d15626d14b6683be88f1320d7622aaf51055b4"
 client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 smi = Path(os.environ["SystemRoot"]) / "System32/AMD/xrt-smi.exe"
 RESIDENT = {"compatible": 0, "compact": 0, "balanced": 8, "turbo": 24}
@@ -51,6 +54,8 @@ def server(
     prefill_min=None,
     prefill_mode=None,
     swa="npu",
+    dspark=False,
+    log=subprocess.DEVNULL,
 ):
     if profile not in PROFILES:
         raise ValueError(profile)
@@ -63,8 +68,11 @@ def server(
     folder = directory.resolve()
     exe = folder / "flm.exe"
 
-    if digest(exe) != EXE_HASH:
-        raise ValueError("Expected FastFlowLM Windows v1.0.16")
+    version = digest(exe)
+    if version not in (EXE_HASH, LEGACY_EXE_HASH):
+        raise ValueError("Expected FastFlowLM Windows v1.0.17 or v1.0.16")
+    if dspark and version != EXE_HASH:
+        raise ValueError("Use the v1.0.17 runtime for DSpark")
     manifest = folder / "turbo.sha256"
     if profile != "stock":
         expected = {
@@ -118,7 +126,7 @@ def server(
     cmd = [
         exe,
         "serve",
-        MODEL,
+        DSPARK if dspark else MODEL,
         "--pmode",
         "performance",
         "--prefix-slots",
@@ -135,8 +143,8 @@ def server(
         cmd,
         env=env,
         cwd=folder,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
         creationflags=subprocess.CREATE_NO_WINDOW,
     )
     try:
@@ -179,15 +187,20 @@ if __name__ == "__main__":
         default="npu",
         help="Sliding attention during NPU prefill. Auto uses host attention through 512 tokens.",
     )
+    a.add_argument(
+        "--dspark", action="store_true", help="Use the separate LFM3 DSpark draft model"
+    )
     a.add_argument("--port", type=int, default=8341)
     args = a.parse_args()
     try:
-        with server(args.directory, args.profile, args.port, swa=args.swa) as (
+        with server(
+            args.directory, args.profile, args.port, swa=args.swa, dspark=args.dspark
+        ) as (
             url,
             p,
             load,
         ):
-            print(url + "/v1", MODEL, flush=True)
+            print(url + "/v1", DSPARK if args.dspark else MODEL, flush=True)
             while p.is_running():
                 time.sleep(1)
     except KeyboardInterrupt:

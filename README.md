@@ -2,11 +2,11 @@
 
 [日本語](README.ja.md) · [Download for Windows x64](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip) · [Release notes and SHA-256](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/tag/v0.1.0)
 
-Run LiquidAI's LFM3-1.7B locally on a Ryzen AI NPU (XDNA 2). This independent Windows patch accelerates prefill in [FastFlowLM v1.0.16](https://github.com/ROCm/FastFlowLM/tree/4bbd15c1e91b1e10bfaa334910257af880f62cb3) with the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. It supports the text model `lfm3:1.7b` only.
+Run LiquidAI's LFM3-1.7B locally on a Ryzen AI NPU (XDNA 2). This independent Windows patch accelerates prefill in [FastFlowLM v1.0.17](https://github.com/ROCm/FastFlowLM/tree/4ea2b6c71d697e6b8514b27a2c655684e220766f) with the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. The [source build](#build-a-separate-runtime) also supports optional [DSpark decoding](#optional-dspark-decoding).
 
-On a Ryzen AI 7 PRO 350, median request time across two passes of 56 prompts fell from **950.5 ms to 342.5 ms** with Turbo. Compatible took **721.8 ms** and reproduced all 112 original responses. Most prompts were 48–127 tokens long. [Results by input length](#median-request-time-by-input-length)
+With the published v0.1.0 build (FastFlowLM v1.0.16) on a Ryzen AI 7 PRO 350, median request time across two passes of 56 prompts fell from **950.5 ms to 342.5 ms** with Turbo. Compatible took **721.8 ms** and reproduced all 112 original responses. Most prompts were 48–127 tokens long. [Results by input length](#median-request-time-by-input-length)
 
-## Quick start
+## Quick start for v0.1.0 (FastFlowLM v1.0.16)
 
 Use Windows 11 x64, an XDNA 2 NPU with the XRT driver and `xrt-smi.exe`, and 64-bit Python 3.12. The Windows release includes the two rebuilt DLLs and the matching matrix kernel.
 
@@ -65,24 +65,24 @@ During NPU prefill, the host synchronizes only the active rows of each scratch b
 
 ## Build a separate runtime
 
-Tested on Windows 11 x64, Ryzen AI 7 PRO 350, XRT driver 32.0.20102.4480 and Python 3.12. Use Visual Studio 2022 C++ tools, CMake, Git and the XRT headers and import library. The kernel build needs the Linux Peano and MLIR-AIE environment pinned in the [upstream build guide](https://github.com/ROCm/FastFlowLM/blob/v1.0.16/flm-dev-kit/FLM_Xclbin/README.md).
+Tested on Windows 11 x64, Ryzen AI 7 PRO 350, XRT driver 32.0.20102.4480 and Python 3.12. Use Visual Studio 2022 C++ tools, CMake, Git and the XRT headers and import library. The kernel build needs the Linux Peano and MLIR-AIE environment pinned in the [upstream build guide](https://github.com/ROCm/FastFlowLM/blob/v1.0.17/flm-dev-kit/FLM_Xclbin/README.md).
 
-Start with a clean checkout of this project. Extract the [FastFlowLM Windows x64 release](https://github.com/ROCm/FastFlowLM/releases/tag/v1.0.16) to a separate folder. The launcher checks the executable hash. Download the model once with the original executable.
+Start with a clean checkout of this project. Extract the [FastFlowLM Windows x64 release](https://github.com/ROCm/FastFlowLM/releases/tag/v1.0.17) to a separate folder. The launcher checks the executable hash. Download the model once with the original executable.
 
 ```powershell
 python -m pip install -r requirements.txt
-$stock = 'C:\flm-v1.0.16'
+$stock = 'C:\flm-v1.0.17'
 & "$stock\flm.exe" pull lfm3:1.7b
-git clone --depth 1 --branch v1.0.16 https://github.com/ROCm/FastFlowLM.git ..\FastFlowLM-1.0.16
-python build.py prepare ..\FastFlowLM-1.0.16
+git clone --depth 1 --branch v1.0.17 https://github.com/ROCm/FastFlowLM.git ..\FastFlowLM-1.0.17
+python build.py prepare ..\FastFlowLM-1.0.17
 python build.py build C:\dev\XRT\src\runtime_src\core\include C:\dev\xrtNPUfromDLL
 ```
 
-Run `bash kernel.sh` from the project root in the Linux build environment with access to the prepared `build` directory. It writes `build/mm128.xclbin`. Back in PowerShell, stage into an unused directory and start the local server.
+Run `bash kernel.sh` from the project root in the Linux build environment with access to the prepared `build17` directory. It writes `build17/mm128.xclbin`. Back in PowerShell, stage into an unused directory and start the local server.
 
 ```powershell
 python build.py stage $stock
-python runtime.py runtime
+python runtime.py runtime17
 ```
 
 Pass `--profile balanced` or another profile name to override Compatible. Rebuild and stage into a fresh directory when upgrading from an earlier patch.
@@ -91,13 +91,24 @@ Use `http://127.0.0.1:8341/v1` with model ID `lfm3:1.7b`. Set `FLM_MODEL_PATH` t
 
 ### Optional sliding-window attention on the CPU
 
-Run `python runtime.py runtime --swa auto` to use the CPU for the five sliding-window layers during NPU prefill when the pass ends within the first 512 context tokens. Longer passes use NPU attention throughout. Use `--swa cpu` to run sliding attention on the CPU for every prefill pass, including long inputs. Full attention, matrix products, the profile threshold and token generation keep their existing paths. These options require a rebuilt, patched runtime.
+Run `python runtime.py runtime17 --swa auto` to use the CPU for the five sliding-window layers during NPU prefill when the pass ends within the first 512 context tokens. Longer passes use NPU attention throughout. Use `--swa cpu` to run sliding attention on the CPU for every prefill pass, including long inputs. Full attention, matrix products, the profile threshold and token generation keep their existing paths. These options require a rebuilt, patched runtime.
 
 The default `--swa npu` preserves the decoding behavior measured below. Auto recovered the requested value in a 256-token example. Both modes retrieved 125 of 128 values in a [separate comparison](accuracy/README.md#sliding-attention-at-fixed-inputs). Neither reliably followed the four-digit output format.
 
+### Optional DSpark decoding
+
+Use the v1.0.17 build above. Install the [draft model](https://huggingface.co/FastFlowLM/LFM3-1.7B-DSpark-NPU2) alongside the base model, then start the server.
+
+```powershell
+& "$stock\flm.exe" pull lfm3-dspark:1.7b
+python runtime.py runtime17 --profile turbo --dspark
+```
+
+Set the request model to `lfm3-dspark:1.7b`. Omit `--dspark` and use `lfm3:1.7b` for normal decoding. The [paired benchmark](DSPARK.md) covers both paths. Drafting can change greedy output and increase short-answer latency.
+
 ## Measurements on a Ryzen AI 7 PRO 350
 
-Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 prompts twice (19–1,582 input tokens). The second pass reversed both the profile order and the prompt order. The table shows warm medians from 560 requests in total.
+FastFlowLM v1.0.16, Turbo v0.1.0, Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 prompts twice (19–1,582 input tokens). The second pass reversed both the profile order and the prompt order. The table shows warm medians from 560 requests in total.
 
 | Profile | Private GiB | First text | Request end | Exact matches | Prompts changed vs stock |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -149,6 +160,8 @@ See [measurements by input length](summary.json), [individual responses](results
 
 ## Reproduce the comparison
 
+Use the v0.1.0 tag and FastFlowLM v1.0.16 for the historical results below. For the new comparison, see [DSpark measurements](DSPARK.md).
+
 ```powershell
 python benchmark.py $stock runtime runs.jsonl
 python summarize.py runs.jsonl
@@ -169,4 +182,4 @@ The client uses greedy decoding, a 48-token output limit and no prompt reuse. Ti
 
 ## Attribution
 
-Powered by [FastFlowLM](https://github.com/ROCm/FastFlowLM). The patch targets AMD FastFlowLM revision `4bbd15c1e91b1e10bfaa334910257af880f62cb3`. See [distribution and license details](NOTICES.md). The model is downloaded separately.
+Powered by [FastFlowLM](https://github.com/ROCm/FastFlowLM). The patch targets AMD FastFlowLM revision `4ea2b6c71d697e6b8514b27a2c655684e220766f`. See [distribution and license details](NOTICES.md). The model is downloaded separately.

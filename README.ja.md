@@ -2,11 +2,11 @@
 
 [English](README.md) · [Windows版をダウンロード](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip) · [リリース情報とSHA-256](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/tag/v0.1.0)
 
-LiquidAIのLFM3-1.7BをWindowsのRyzen AI NPU（XDNA 2）で動かすために、FastFlowLM v1.0.16の入力処理を高速化しました。[公式NPU版](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2)の重みをそのまま使います。テキストモデル `lfm3:1.7b` 専用の非公式パッチです。
+LiquidAIのLFM3-1.7BをWindowsのRyzen AI NPU（XDNA 2）で動かすために、FastFlowLMの入力処理を高速化しました。[公式NPU版](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2)の重みをそのまま使います。v1.0.17対応の[ソース版](README.md#build-a-separate-runtime)では、[DSparkによる投機的デコード](DSPARK.md)も選べます。
 
-Ryzen AI 7 PRO 350で56問を2周したところ、応答完了までの中央値は公式版の950.5ミリ秒から、Compatibleで721.8ミリ秒、Turboで342.5ミリ秒になりました。Compatibleでは112件すべての回答が公式版と一致しました。
+公開中のv0.1.0（FastFlowLM v1.0.16）で、Ryzen AI 7 PRO 350を使って56問を2周したところ、応答完了までの中央値は公式版の950.5ミリ秒から、Compatibleで721.8ミリ秒、Turboで342.5ミリ秒になりました。Compatibleでは112件すべての回答が公式版と一致しました。
 
-## Windowsで試す
+## Windowsで公開版のv0.1.0を試す
 
 Windows 11 x64、XDNA 2対応のRyzen AI、XRTの `xrt-smi.exe` が使えるNPUドライバー、64ビット版Python 3.12で検証しています。ZIP版ではコンパイラーもLinux環境も不要です。
 
@@ -44,9 +44,20 @@ $r.choices[0].message.content
 
 コンテキストは4,096トークンで、プロンプトの再利用は無効です。実行中はNPUをPerformanceモードにします。起動した画面でCtrl+Cを押すとサーバーを終了し、以前の電力モードに戻します。
 
+## ソース版でDSparkを試す
+
+[ビルド手順](README.md#build-a-separate-runtime)に沿ってFastFlowLM v1.0.17用の `runtime17` を作成し、標準版のフォルダを `$stock` に指定します。
+
+```powershell
+& "$stock\flm.exe" pull lfm3-dspark:1.7b
+python runtime.py runtime17 --profile turbo --dspark
+```
+
+リクエストのモデル名も `lfm3-dspark:1.7b` に変更します。短答はTurbo単独で速く、連番やコード生成はDSpark併用で速くなりました。[実測値と回答の違い](DSPARK.md)を参照してください。
+
 ## プロファイルの選び方
 
-`--profile` で切り替えます。指定を省くと `compatible` です。以下はWindows 11、メモリ32 GB、AC接続、ドライバー32.0.20102.4480での実測です。
+`--profile` で切り替えます。指定を省くと `compatible` です。以下はv0.1.0、Windows 11、メモリ32 GB、AC接続、ドライバー32.0.20102.4480での実測です。
 
 | 設定 | NPUで入力処理を始める長さ | プロセスの専用メモリ | 最初の文字 | 応答完了 | 公式版と回答が異なる設問 |
 | --- | ---: | ---: | ---: | ---: | ---: |
