@@ -1,16 +1,16 @@
 # LFM3-1.7B-NPU2-Turbo
 
-[日本語](README.ja.md) · [Download for Windows x64](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip) · [Release notes and SHA-256](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/tag/v0.1.0)
+[日本語](README.ja.md) · [Download for Windows x64](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.2.0/LFM3-1.7B-NPU2-Turbo-v0.2.0-windows-x64.zip) · [Release notes and SHA-256](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/tag/v0.2.0)
 
-Run LiquidAI's LFM3-1.7B locally on a Ryzen AI NPU (XDNA 2). This independent Windows patch accelerates prefill in [FastFlowLM v1.0.17](https://github.com/ROCm/FastFlowLM/tree/4ea2b6c71d697e6b8514b27a2c655684e220766f) with the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. The [source build](#build-a-separate-runtime) also supports optional [DSpark decoding](#optional-dspark-decoding).
+Run LiquidAI's LFM3-1.7B locally on a Ryzen AI NPU (XDNA 2). This independent Windows patch accelerates prefill in [FastFlowLM v1.0.17](https://github.com/ROCm/FastFlowLM/tree/4ea2b6c71d697e6b8514b27a2c655684e220766f) with the original [LFM3-1.7B-NPU2](https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2) weights. [DSpark decoding](#optional-dspark-decoding) is optional.
 
-With the published v0.1.0 build (FastFlowLM v1.0.16) on a Ryzen AI 7 PRO 350, median request time across two passes of 56 prompts fell from **950.5 ms to 342.5 ms** with Turbo. Compatible took **721.8 ms** and reproduced all 112 original responses. Most prompts were 48–127 tokens long. [Results by input length](#median-request-time-by-input-length)
+On a Ryzen AI 7 PRO 350, median request time across two passes of 56 prompts fell from **707.3 ms** with FastFlowLM v1.0.17 to **345.5 ms** with Turbo. Compatible took **669.2 ms** and reproduced all 112 original responses. Most prompts were 48–127 tokens long. [Results by input length](#median-request-time-by-input-length)
 
-## Quick start for v0.1.0 (FastFlowLM v1.0.16)
+## Quick start
 
 Use Windows 11 x64, an XDNA 2 NPU with the XRT driver and `xrt-smi.exe`, and 64-bit Python 3.12. The Windows release includes the two rebuilt DLLs and the matching matrix kernel.
 
-[Download the Windows ZIP](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.1.0/LFM3-1.7B-NPU2-Turbo-v0.1.0-windows-x64.zip), extract it to an empty folder and open PowerShell there. Skip the third line if you already have `lfm3:1.7b`.
+[Download the Windows ZIP](https://github.com/tomhda/LFM3-1.7B-NPU2-Turbo/releases/download/v0.2.0/LFM3-1.7B-NPU2-Turbo-v0.2.0-windows-x64.zip), extract it to an empty folder and open PowerShell there. Skip the third line if you already have `lfm3:1.7b`.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -19,7 +19,7 @@ python install.py
 python runtime.py runtime --profile turbo
 ```
 
-The installer downloads the [official v1.0.16 Windows ZIP](https://github.com/ROCm/FastFlowLM/releases/tag/v1.0.16) (53 MB), checks its SHA-256 and assembles a separate `runtime` folder. It leaves existing installations alone. To reuse a downloaded ZIP, run `python install.py --stock-zip C:\Downloads\fastflowlm_1.0.16_windows_amd64.zip`. GitHub's source archive requires a [manual build](#build-a-separate-runtime).
+The installer downloads the [official v1.0.17 Windows ZIP](https://github.com/ROCm/FastFlowLM/releases/tag/v1.0.17) (68 MB), checks its SHA-256 and assembles a separate `runtime` folder. It leaves existing installations alone. To reuse a downloaded ZIP, run `python install.py --stock-zip C:\Downloads\fastflowlm_1.0.17_windows_amd64.zip`. GitHub's source archive requires a [manual build](#build-a-separate-runtime).
 
 The model download is about 1.6 GB. For a custom location, set `FLM_MODEL_PATH` to the parent of `models` before both pulling and launching. Use `--profile compatible` for the original prefill threshold and lower memory use.
 
@@ -91,58 +91,58 @@ Use `http://127.0.0.1:8341/v1` with model ID `lfm3:1.7b`. Set `FLM_MODEL_PATH` t
 
 ### Optional sliding-window attention on the CPU
 
-Run `python runtime.py runtime17 --swa auto` to use the CPU for the five sliding-window layers during NPU prefill when the pass ends within the first 512 context tokens. Longer passes use NPU attention throughout. Use `--swa cpu` to run sliding attention on the CPU for every prefill pass, including long inputs. Full attention, matrix products, the profile threshold and token generation keep their existing paths. These options require a rebuilt, patched runtime.
+Run `python runtime.py runtime --swa auto` to use the CPU for the five sliding-window layers during NPU prefill when the pass ends within the first 512 context tokens. Longer passes use NPU attention throughout. Use `--swa cpu` to run sliding attention on the CPU for every prefill pass, including long inputs. Full attention, matrix products, the profile threshold and token generation keep their existing paths. These options require a rebuilt, patched runtime.
 
 The default `--swa npu` preserves the decoding behavior measured below. Auto recovered the requested value in a 256-token example. Both modes retrieved 125 of 128 values in a [separate comparison](accuracy/README.md#sliding-attention-at-fixed-inputs). Neither reliably followed the four-digit output format.
 
 ### Optional DSpark decoding
 
-Use the v1.0.17 build above. Install the [draft model](https://huggingface.co/FastFlowLM/LFM3-1.7B-DSpark-NPU2) alongside the base model, then start the server.
+Install the [draft model](https://huggingface.co/FastFlowLM/LFM3-1.7B-DSpark-NPU2) alongside the base model, then start the server.
 
 ```powershell
-& "$stock\flm.exe" pull lfm3-dspark:1.7b
-python runtime.py runtime17 --profile turbo --dspark
+.\runtime\flm.exe pull lfm3-dspark:1.7b
+python runtime.py runtime --profile turbo --dspark
 ```
 
 Set the request model to `lfm3-dspark:1.7b`. Omit `--dspark` and use `lfm3:1.7b` for normal decoding. The [paired benchmark](DSPARK.md) covers both paths. Drafting can change greedy output and increase short-answer latency.
 
 ## Measurements on a Ryzen AI 7 PRO 350
 
-FastFlowLM v1.0.16, Turbo v0.1.0, Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 prompts twice (19–1,582 input tokens). The second pass reversed both the profile order and the prompt order. The table shows warm medians from 560 requests in total.
+FastFlowLM v1.0.17, Turbo v0.2.0, Windows 11, 32 GB RAM, AC power, NPU Performance mode. Each profile ran 56 prompts twice (19–1,582 input tokens). The second pass reversed both the profile order and the prompt order. The table shows warm medians from 560 requests in total.
 
 | Profile | Private GiB | First text | Request end | Exact matches | Prompts changed vs stock |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 2.49 | 763.5 ms | 950.5 ms | 58/112 | 0/56 |
-| compatible | 2.49 | 562.0 ms | 721.8 ms | 58/112 | 0/56 |
-| compact | 2.48 | 419.5 ms | 544.9 ms | 56/112 | 3/56 |
-| balanced | 3.44 | 346.6 ms | 473.9 ms | 56/112 | 3/56 |
-| turbo | 5.23 | 213.2 ms | 342.5 ms | 56/112 | 3/56 |
+| stock | 2.48 | 540.6 ms | 707.3 ms | 58/112 | 0/56 |
+| compatible | 2.49 | 515.2 ms | 669.2 ms | 58/112 | 0/56 |
+| compact | 2.48 | 428.4 ms | 543.7 ms | 56/112 | 3/56 |
+| balanced | 3.43 | 356.3 ms | 471.0 ms | 56/112 | 3/56 |
+| turbo | 5.23 | 212.6 ms | 345.5 ms | 56/112 | 3/56 |
 
-The 48-token generation limit left one prompt without visible text on both passes in each profile. The first-text medians cover 110 visible responses per profile. All 112 requests count toward completion time and exact match. Private memory is the median of two end-of-pass readings for the server process.
+Private memory is the median of two end-of-pass readings for the server process.
 
-Stock took 921.5 ms in the first pass and 994.3 ms in the second. Compatible took 724.6 and 720.6 ms respectively.
+Stock took 685.3 ms in the first pass and 783.2 ms in the second. Compatible took 638.8 and 713.5 ms respectively.
 
 ### Median request time by input length
 
 | Input tokens | Unique prompts | Stock | Compatible | Compact | Balanced | Turbo |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 19–47 | 8 | 587.5 ms | 466.1 ms | 588.3 ms | 591.5 ms | 589.6 ms |
-| 48–127 | 40 | 960.4 ms | 720.6 ms | 527.7 ms | 457.4 ms | 325.8 ms |
-| 128–1,582 | 8 | 1150.5 ms | 1052.8 ms | 1057.0 ms | 941.5 ms | 955.7 ms |
+| 19–47 | 8 | 385.5 ms | 348.9 ms | 407.3 ms | 422.7 ms | 396.2 ms |
+| 48–127 | 40 | 705.4 ms | 675.1 ms | 530.6 ms | 455.9 ms | 310.4 ms |
+| 128–1,582 | 8 | 1136.0 ms | 1053.3 ms | 1064.5 ms | 989.2 ms | 851.0 ms |
 
 All eight prompts with at least 128 tokens were table lookups. The overall median is dominated by the 40 prompts with 48–127 tokens.
 
-### Long prompts on the Compatible profile
+### Long prompts on FastFlowLM v1.0.16
 
-A [separate comparison](long.jsonl) repeated the same eight table lookups (182–1,582 tokens) in both orders. The previous build is the Compatible profile at `93a13b8`. All three builds used the same weights and 128-token threshold.
+A [separate comparison](long.jsonl) repeated the same eight table lookups (182–1,582 tokens) in both orders. It covers two builds of the Compatible profile, at `93a13b8` and in v0.1.0. All three builds used the same weights and 128-token threshold.
 
 | Build | Private GiB | First text | Request end |
 | --- | ---: | ---: | ---: |
 | FastFlowLM v1.0.16 | 2.48 | 852.9 ms | 1,119.3 ms |
-| Previous Compatible | 2.48 | 971.3 ms | 1,218.0 ms |
-| Current Compatible | 2.48 | 769.7 ms | 1,019.5 ms |
+| Compatible at `93a13b8` | 2.48 | 971.3 ms | 1,218.0 ms |
+| Compatible in v0.1.0 | 2.48 | 769.7 ms | 1,019.5 ms |
 
-Median completion time fell 16.3% from the previous build and 8.9% from stock. Current Compatible finished sooner in all 16 paired comparisons against each baseline. The three builds returned identical text, with 4 of 16 responses matching the requested format and value exactly. The timing comparison covers these table lookups only.
+Median completion time fell 16.3% from `93a13b8` and 8.9% from stock. The v0.1.0 build finished sooner in all 16 paired comparisons against each baseline. The three builds returned identical text, with 4 of 16 responses matching the requested format and value exactly. The timing comparison covers these table lookups only.
 
 ### Output checks
 
@@ -150,17 +150,17 @@ See the [BF16 and Q4NX comparison](accuracy/README.md) for task-level scores and
 
 Compatible matched the original responses in both passes. Compact, Balanced and Turbo also matched each other. Changing the number of retained layers introduced no additional output differences here.
 
-Moving the NPU threshold from 128 to 48 tokens changed three answers even on the original binaries. With the threshold back at 128, all three matched again on the patched build. Both Python answers already failed strict matching on stock. The Japanese scheduling answer added an explanation to the correct time. These results do not guarantee equivalence on unseen prompts.
+The threshold, layer and boundary checks below use FastFlowLM v1.0.16. Moving the NPU threshold from 128 to 48 tokens changed three answers even on the original binaries. With the threshold back at 128, all three matched again on the patched build. Both Python answers already failed strict matching on stock. The Japanese scheduling answer added an explanation to the correct time. These results do not guarantee equivalence on unseen prompts.
 
 [Layer checks](layers.jsonl) cover three CPU prefill prompts (56, 65 and 84 tokens) and three NPU prefill prompts (128, 129 and 1,582 tokens). Stock and Compatible produced identical SHA-256 hashes for the BF16 residuals after each of the 24 layers, across all 144 comparisons. The check runs each prompt in a fresh process and discards the tensors.
 
 [Nine additional table lookups](passes.jsonl) exercise the 128-token switch, the 256-token tile boundary and the 2,048-token pass boundary. Every profile matched stock for all nine inputs, including the wrong answer at 256 tokens (2106 for key K009, whose value is 1486). These checks use one run per length and profile and are excluded from the timing tables.
 
-See [measurements by input length](summary.json), [individual responses](results.jsonl) and [prompts with expected answers](cases.json).
+See [measurements by input length](summary-v0.2.0.json), [individual responses](results-v0.2.0.jsonl) and [prompts with expected answers](cases.json).
 
 ## Reproduce the comparison
 
-Use the v0.1.0 tag and FastFlowLM v1.0.16 for the historical results below. For the new comparison, see [DSpark measurements](DSPARK.md).
+Set `$stock` to an extracted copy of the original FastFlowLM v1.0.17 ZIP. The layer and boundary records in this repository come from the v0.1.0 tag with FastFlowLM v1.0.16.
 
 ```powershell
 python benchmark.py $stock runtime runs.jsonl
@@ -169,7 +169,7 @@ python check_layers.py $stock runtime checks.jsonl
 python check_passes.py $stock runtime boundaries.jsonl
 ```
 
-To repeat the long comparison, stage the build from `93a13b8` separately in `runtime-previous` and run the following commands from the current checkout.
+The long comparison uses FastFlowLM v1.0.16 as `$stock`. To repeat it, stage the build from `93a13b8` separately in `runtime-previous` and run the following commands from the current checkout.
 
 ```powershell
 python benchmark.py $stock runtime runs-long.jsonl --long-only --previous runtime-previous --order stock,previous,compatible,compatible,previous,stock

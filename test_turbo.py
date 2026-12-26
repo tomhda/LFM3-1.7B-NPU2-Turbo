@@ -33,13 +33,12 @@ class Regression(unittest.TestCase):
         self.assertEqual(profile_options("compatible", 8)["FLM_PREFILL_THREADS"], "8")
 
     def test_compatible_answers_and_cache_parity(self):
-        rows = [
-            json.loads(s)
-            for s in Path(__file__)
-            .with_name("results.jsonl")
-            .read_text(encoding="utf8")
-            .splitlines()
-        ]
+        for name in ("results.jsonl", "results-v0.2.0.jsonl"):
+            with self.subTest(name):
+                self.check_parity(Path(__file__).with_name(name))
+
+    def check_parity(self, path):
+        rows = [json.loads(s) for s in path.read_text(encoding="utf8").splitlines()]
         by_profile = {name: [] for name in PROFILES}
         for row in rows:
             by_profile[row["profile"]].append(
@@ -188,10 +187,11 @@ class Regression(unittest.TestCase):
 
     def test_replay(self):
         folder = Path(__file__).parent
-        self.assertEqual(
-            summarize(folder / "results.jsonl"),
-            json.loads((folder / "summary.json").read_text()),
-        )
+        for version in ("", "-v0.2.0"):
+            self.assertEqual(
+                summarize(folder / f"results{version}.jsonl"),
+                json.loads((folder / f"summary{version}.json").read_text()),
+            )
 
 
 if __name__ == "__main__":

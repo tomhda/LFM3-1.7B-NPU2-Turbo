@@ -1,0 +1,219 @@
+{
+  "stock": {
+    "private_gib": 2.485,
+    "system_delta_gib": 1.049,
+    "by_length": {
+      "all": {
+        "unique": 56,
+        "count": 112,
+        "exact": 58,
+        "visible": 112,
+        "ttft_ms": 540.6,
+        "end_ms": 707.3
+      },
+      "under48": {
+        "unique": 8,
+        "count": 16,
+        "exact": 8,
+        "visible": 16,
+        "ttft_ms": 229.5,
+        "end_ms": 385.5
+      },
+      "48to127": {
+        "unique": 40,
+        "count": 80,
+        "exact": 46,
+        "visible": 80,
+        "ttft_ms": 543.6,
+        "end_ms": 705.4
+      },
+      "128plus": {
+        "unique": 8,
+        "count": 16,
+        "exact": 4,
+        "visible": 16,
+        "ttft_ms": 886.9,
+        "end_ms": 1136.0
+      }
+    },
+    "unstable": [],
+    "different_vs_stock": [],
+    "swa": "npu"
+  },
+  "compatible": {
+    "private_gib": 2.488,
+    "system_delta_gib": 1.929,
+    "by_length": {
+      "all": {
+        "unique": 56,
+        "count": 112,
+        "exact": 58,
+        "visible": 112,
+        "ttft_ms": 515.2,
+        "end_ms": 669.2
+      },
+      "under48": {
+        "unique": 8,
+        "count": 16,
+        "exact": 8,
+        "visible": 16,
+        "ttft_ms": 183.5,
+        "end_ms": 348.9
+      },
+      "48to127": {
+        "unique": 40,
+        "count": 80,
+        "exact": 46,
+        "visible": 80,
+        "ttft_ms": 515.2,
+        "end_ms": 675.1
+      },
+      "128plus": {
+        "unique": 8,
+        "count": 16,
+        "exact": 4,
+        "visible": 16,
+        "ttft_ms": 827.0,
+        "end_ms": 1053.3
+      }
+    },
+    "unstable": [],
+    "different_vs_stock": [],
+    "swa": "npu"
+  },
+  "compact": {
+    "private_gib": 2.48,
+    "system_delta_gib": 2.647,
+    "by_length": {
+      "all": {
+        "unique": 56,
+        "count": 112,
+        "exact": 56,
+        "visible": 112,
+        "ttft_ms": 428.4,
+        "end_ms": 543.7
+      },
+      "under48": {
+        "unique": 8,
+        "count": 16,
+        "exact": 8,
+        "visible": 16,
+        "ttft_ms": 220.4,
+        "end_ms": 407.3
+      },
+      "48to127": {
+        "unique": 40,
+        "count": 80,
+        "exact": 44,
+        "visible": 80,
+        "ttft_ms": 428.4,
+        "end_ms": 530.6
+      },
+      "128plus": {
+        "unique": 8,
+        "count": 16,
+        "exact": 4,
+        "visible": 16,
+        "ttft_ms": 843.2,
+        "end_ms": 1064.5
+      }
+    },
+    "unstable": [],
+    "different_vs_stock": [
+      "python-12",
+      "python-15",
+      "schedule-39"
+    ],
+    "swa": "npu"
+  },
+  "balanced": {
+    "private_gib": 3.434,
+    "system_delta_gib": 3.48,
+    "by_length": {
+      "all": {
+        "unique": 56,
+        "count": 112,
+        "exact": 56,
+        "visible": 112,
+        "ttft_ms": 356.3,
+        "end_ms": 471.0
+      },
+      "under48": {
+        "unique": 8,
+        "count": 16,
+        "exact": 8,
+        "visible": 16,
+        "ttft_ms": 225.3,
+        "end_ms": 422.7
+      },
+      "48to127": {
+        "unique": 40,
+        "count": 80,
+        "exact": 44,
+        "visible": 80,
+        "ttft_ms": 356.0,
+        "end_ms": 455.9
+      },
+      "128plus": {
+        "unique": 8,
+        "count": 16,
+        "exact": 4,
+        "visible": 16,
+        "ttft_ms": 766.5,
+        "end_ms": 989.2
+      }
+    },
+    "unstable": [],
+    "different_vs_stock": [
+      "python-12",
+      "python-15",
+      "schedule-39"
+    ],
+    "swa": "npu"
+  },
+  "turbo": {
+    "private_gib": 5.227,
+    "system_delta_gib": 5.232,
+    "by_length": {
+      "all": {
+        "unique": 56,
+        "count": 112,
+        "exact": 56,
+        "visible": 112,
+        "ttft_ms": 212.6,
+        "end_ms": 345.5
+      },
+      "under48": {
+        "unique": 8,
+        "count": 16,
+        "exact": 8,
+        "visible": 16,
+        "ttft_ms": 216.3,
+        "end_ms": 396.2
+      },
+      "48to127": {
+        "unique": 40,
+        "count": 80,
+        "exact": 44,
+        "visible": 80,
+        "ttft_ms": 207.6,
+        "end_ms": 310.4
+      },
+      "128plus": {
+        "unique": 8,
+        "count": 16,
+        "exact": 4,
+        "visible": 16,
+        "ttft_ms": 628.5,
+        "end_ms": 851.0
+      }
+    },
+    "unstable": [],
+    "different_vs_stock": [
+      "python-12",
+      "python-15",
+      "schedule-39"
+    ],
+    "swa": "npu"
+  }
+}
